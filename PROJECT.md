@@ -17,3 +17,5 @@ Dashboard indipendente per Emanuele, progettata come PWA statica senza backend.
 - Nelle impostazioni di sincronizzazione, indicatore 💾 del peso del backup completo scaricabile, con un solo comando di export per emergenza. Mantenere possibilità di ripristino e non confondere la dimensione del file con il consumo cloud.
 
 - Architettura cloud condivisa: stesso progetto Firebase e account Google, archivi separati per app sotto /users/{uid}; ciascuna app si sincronizza autonomamente senza richiedere la dashboard aperta. Smart Home sincronizza inventario e gerarchia, non credenziali o stati reali dei dispositivi. Future app adottano lo stesso standard; test su due dispositivi richiesto.
+
+- Logo Budgeting: copia dell’SVG ufficiale inclinato, aggiornare insieme alla PWA.
