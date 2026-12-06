@@ -19,3 +19,9 @@ Dashboard indipendente per Emanuele, progettata come PWA statica senza backend.
 - Architettura cloud condivisa: stesso progetto Firebase e account Google, archivi separati per app sotto /users/{uid}; ciascuna app si sincronizza autonomamente senza richiedere la dashboard aperta. Smart Home sincronizza inventario e gerarchia, non credenziali o stati reali dei dispositivi. Future app adottano lo stesso standard; test su due dispositivi richiesto.
 
 - Logo Budgeting: copia dell’SVG ufficiale inclinato, aggiornare insieme alla PWA.
+
+## Piano integrazioni Smart Home
+- 06/12/2026: Luce Studio (Meross) configurata sulla rete Nenes IoT; accensione, spegnimento, luminosità e colore verificati da SmartThings.
+- Primo test di controllo reale tramite SmartThings con token temporaneo (24 ore); nessun token nel repository o in Firebase. Escludere forno, frigorifero e serrature.
+- Soluzione permanente da sperimentare: Home Assistant in macchina virtuale sul Mac, utilizzato provvisoriamente come server sempre acceso. Preferire controllo locale e assenza di abbonamenti.
+- Non modificare il router finché la rete IoT funziona. Il test SmartThings non sostituisce il piano Home Assistant.
