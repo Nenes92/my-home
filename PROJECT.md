@@ -25,3 +25,5 @@ Dashboard indipendente per Emanuele, progettata come PWA statica senza backend.
 - Primo test di controllo reale tramite SmartThings con token temporaneo (24 ore); nessun token nel repository o in Firebase. Escludere forno, frigorifero e serrature.
 - Soluzione permanente da sperimentare: Home Assistant in macchina virtuale sul Mac, utilizzato provvisoriamente come server sempre acceso. Preferire controllo locale e assenza di abbonamenti.
 - Non modificare il router finché la rete IoT funziona. Il test SmartThings non sostituisce il piano Home Assistant.
+
+- 06/12/2026: test SmartThings dalla PWA Smart Home v9 riuscito su telefono: lettura stato reale, accensione/spegnimento, luminosità e colore di Luce Studio confermati dall'utente. Token temporaneo solo in memoria; nessun server Mac necessario per il test. Prossimo obiettivo: Home Assistant in VM sul Mac per controllo permanente gratuito e collegamento delle figurine ai dispositivi reali.
