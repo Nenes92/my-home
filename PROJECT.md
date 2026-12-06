@@ -27,3 +27,5 @@ Dashboard indipendente per Emanuele, progettata come PWA statica senza backend.
 - Non modificare il router finché la rete IoT funziona. Il test SmartThings non sostituisce il piano Home Assistant.
 
 - 06/12/2026: test SmartThings dalla PWA Smart Home v9 riuscito su telefono: lettura stato reale, accensione/spegnimento, luminosità e colore di Luce Studio confermati dall'utente. Token temporaneo solo in memoria; nessun server Mac necessario per il test. Prossimo obiettivo: Home Assistant in VM sul Mac per controllo permanente gratuito e collegamento delle figurine ai dispositivi reali.
+
+- 07/12/2026: test Home Assistant via HTTPS/Tailscale e CORS riuscito: lettura e accensione/spegnimento Luce Studio confermati dall'utente. Versione 11: stati reali delle luci, associazione per nome univoco o manuale, comandi RGB/luminosità secondo capacità, spegnimento delle luci associate. Token solo in memoria; inventario e associazioni sincronizzabili, stati reali esclusi. Verifica sul telefono ancora richiesta per la versione 11.
