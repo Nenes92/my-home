@@ -11,3 +11,7 @@ Dashboard indipendente per Emanuele, progettata come PWA statica senza backend.
 ## Smart Home
 - Prima versione: stanze e dispositivi modificabili, spostabili e salvati localmente; integrazioni future tramite adattatori per produttore.
 - Google Home resta indipendente; nessun comando simulato o credenziale nel repository. Il controllo effettivo richiede verifica di API, permessi e compatibilità dei singoli modelli.
+
+## Standard delle app My Home
+- Sincronizzazione automatica, stato e account collegato visibili, senza operazioni quotidiane manuali.
+- Nelle impostazioni di sincronizzazione, indicatore 💾 del peso del backup completo scaricabile, con un solo comando di export per emergenza. Mantenere possibilità di ripristino e non confondere la dimensione del file con il consumo cloud.
