@@ -2,7 +2,7 @@
 Dashboard indipendente per Emanuele, progettata come PWA statica senza backend.
 - Vita di Amara: Nenes92/amara; URL Pages già noto.
 - My Plants: Nenes92/my-plants; URL Pages previsto da verificare dopo pubblicazione.
-- Budgeting resta un segnaposto. Smart Home: inventario locale implementato; controllo reale non ancora collegato. Esclusi elettrodomestici e serrature.
+- Budgeting Mobile: Nenes92/budgeting-mobile (privato); collegamento a https://budgeting-mobile-longheu.cheerfulaccordion.chatgpt.site/; hosting Sites e database Cloudflare D1 indipendenti, nessuna migrazione dati. Smart Home: inventario locale implementato; controllo reale non ancora collegato. Esclusi elettrodomestici e serrature.
 - Non modificare gli altri repository né copiare dati personali. Conservare scope e storage delle app.
 - Repository previsto: Nenes92/my-home, ramo main. GitHub Pages dalla radice.
 - Chat ChatGPT previste: Generale, Grafica e interfaccia, Integrazioni, Smart Home, Bug e manutenzione.
