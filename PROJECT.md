@@ -38,3 +38,6 @@ Dashboard indipendente per Emanuele, progettata come PWA statica senza backend.
 - Modalità provvisoria: accesso diretto a Google Calendar con la sessione Google normale; incorporamento privato opzionale con ID salvato esclusivamente sul dispositivo. Il browser può bloccare cookie di terze parti; in tal caso usare il link diretto. Nessuna condivisione pubblica.
 
 - Decisione utente: usare Google Calendar originale, non una replica o un client API. La quinta icona apre direttamente Google Calendar; calendar.html conserva un reindirizzamento per vecchi collegamenti. Nessuna autorizzazione OAuth personalizzata richiesta.
+
+## Modalità unica finestra
+- Vita di Amara e My Plants in frame same-origin, uno solo montato per volta, ritorno alla dashboard rimuove il frame. Dati, URL e repository originali invariati; pulsante apertura separata di sicurezza. Smart Home rimane navigazione nello scope My Home. Budgeting mantiene apertura indipendente (cookie SameSite=Strict); Google Calendar originale vieta frame cross-origin. Non indebolire autenticazione né pubblicare calendari. Verifica Android con account reale necessaria.
