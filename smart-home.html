@@ -366,4 +366,4 @@ $('map-all-off').onclick=()=>q('all-off').click();
 viewplan(true);transform();
 paint();
 })();
-</script></body></html>
+</script><script>(function(){let until=0,timer;const arm=()=>history.pushState({myHomeSmartGuard:true},'');if(!history.state?.myHomeSmartGuard)arm();window.addEventListener('popstate',()=>{if(history.state?.myHomeSmartGuard)return;if(Date.now()<until){location.replace('./');return}until=Date.now()+2500;arm();let t=document.getElementById('my-home-exit-hint');if(!t){t=document.createElement('div');t.id='my-home-exit-hint';t.setAttribute('role','status');t.style.cssText='position:fixed;bottom:28px;left:50%;transform:translateX(-50%);z-index:9999;background:#25372e;color:#fff;padding:12px 18px;border-radius:18px;max-width:90%;text-align:center;font-size:14px;pointer-events:none';document.body.append(t)}t.textContent='Tocca di nuovo Indietro per tornare a My Home';t.hidden=false;clearTimeout(timer);timer=setTimeout(()=>t.hidden=true,2500)})})();</script></body></html>
