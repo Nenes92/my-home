@@ -43,3 +43,8 @@ Dashboard indipendente per Emanuele, progettata come PWA statica senza backend.
 - Vita di Amara e My Plants in frame same-origin, uno solo montato per volta, ritorno alla dashboard rimuove il frame. Dati, URL e repository originali invariati; pulsante apertura separata di sicurezza. Smart Home rimane navigazione nello scope My Home. Budgeting mantiene apertura indipendente (cookie SameSite=Strict); Google Calendar originale vieta frame cross-origin. Non indebolire autenticazione né pubblicare calendari. Verifica Android con account reale necessaria.
 
 - Rimossa la barra del contenitore: si usano le frecce originali delle app e il tasto Indietro. Calendar tenta apertura nativa Android con intent e fallback web; compatibilità da verificare sul dispositivo.
+
+## Dashboard v58–59 (08/12/2026)
+- Contatori e animazioni basati su stati HA, scenari luce con conferma esplicita, viste audio e telecamere. Meteo e presenza se HA espone entità, temperatura se esiste un solo climate con misura; appuntamento se calendario HA disponibile. Nessuna supposizione sui dati mancanti.
+- Ricerca Music Assistant via azioni REST HA, scelta esplicita del lettore, verifica servizio. Test con rete reale da fare dopo configurazione Spotify/UTM. Gruppi dipendono dalla compatibilità degli altoparlanti.
+- Amara e Plants inviano riepiloghi minimi solo alla finestra My Home same-origin quando aperte nel frame; cache sessione con data e scadenza 24 ore. Nessun archivio copiato. Home Assistant: ultima rilevazione in sessione, scadenza 1 ora. Budgeting cross-origin con cookie separato, integrazione autenticata ancora da progettare; Calendar originale resta accessibile e riepilogo HA opzionale.
