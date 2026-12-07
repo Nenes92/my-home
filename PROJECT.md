@@ -34,3 +34,5 @@ Dashboard indipendente per Emanuele, progettata come PWA statica senza backend.
 
 ## My Calendar
 - Modulo statico per tablet, con viste mese/settimana/giorno, tema e schermo intero. Google Calendar API in sola lettura via OAuth browser; nessun dato personale o token persistito. Modifica e creazione tramite Google Calendar. Richiede Client ID OAuth e origine autorizzata; rinnovo sessione manuale alla scadenza. Migrazione futura verso ZenBook possibile per sincronizzazione continuativa.
+
+- Modalità provvisoria: accesso diretto a Google Calendar con la sessione Google normale; incorporamento privato opzionale con ID salvato esclusivamente sul dispositivo. Il browser può bloccare cookie di terze parti; in tal caso usare il link diretto. Nessuna condivisione pubblica.
