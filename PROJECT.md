@@ -51,3 +51,7 @@ Dashboard indipendente per Emanuele, progettata come PWA statica senza backend.
 
 ## My Photos v65
 - Archivio Immich indipendente, collegamento HTTPS Tailscale salvato solo sul dispositivo; nessuna foto o credenziale nella dashboard. Piano installazione e migrazione non distruttiva in MY-PHOTOS.md. Server ancora da installare e verificare.
+
+## Plastico v67 — vincoli di non regressione
+- Figurine libere senza riquadro, anche in modalità Dispositivi; area di tocco invisibile. Conservare feedback animato, zoom e rotazione.
+- Non alterare zone, pareti, porte o posizioni salvate senza esplicita correzione. Modificare arredo e superfici di aggancio insieme, usando il filmato di riferimento privato (non nel repository). Studio: scrivania a L in fondo a destra entrando, con terrazzo a sinistra; cucina: spazio libero dopo il forno. Misure illustrative, non rilevate.
