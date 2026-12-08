@@ -78,3 +78,10 @@ Dashboard indipendente per Emanuele, progettata come PWA statica senza backend.
 - Pareti/infissi/porte su mesh separate: altezza e opacità in funzione di orientamento e centro visuale, riduzione progressiva delle stanze circostanti a zoom ravvicinato. Specchi e decorazioni murali seguono la rispettiva parete. Arredi ulteriormente attenuati, indicatori dei dispositivi invariati.
 - Arredamento: nessun mobile selezionato all'apertura; trascinare su un mobile non selezionato sposta la vista. Tocco breve seleziona, trascinamento successivo muove solo il selezionato; secondo dito annulla anteprima del mobile e consente navigazione. Persistenza e sincronizzazione preesistenti invariate.
 - Verificata sintassi JS, geometria cucina, simulazione mesh/dissolvenza e gesti. Test visivo e WebGL reale su telefono ancora da effettuare.
+
+
+## Plastico v71 — inclinazione continua e occlusione
+- Il gesto parallelo verticale con due dita modifica l'elevazione della camera ortografica da 12° a 90°; a 90° passa in pianta 2D, il gesto inverso ripristina progressivamente il 3D. Pinch/rotazione e pan a un dito preservati. I pulsanti 2D/3D restano scorciatoie; editor arredi vincolato alla pianta.
+- Proiezione comune per mesh WebGL, marker e ancoraggi; coordinate e scala del plastico preservate. La vista predefinita resta obliqua e il punto sotto le dita rimane ancorato durante l'inclinazione.
+- Visibilità figurine: intersezione del raggio ortografico con i segmenti delle pareti, considerando elevazione della camera, altezza dispositivo e sezionamento dinamico. Le lampade restano visibili; vetri e aperture non bloccano; in Organizza e in pianta tutti i device sono accessibili. Marker nascosti non sono cliccabili e riemergono quando la visuale è libera. Nessun cambiamento a dati, geometria in pianta o integrazioni domotiche.
+- Verificate sintassi, proiezione e simulazione WebGL; casi di occlusione, apertura, luce e inclinazione vs pinch/rotazione. Collaudo tattile e grafico reale Android ancora necessario.
