@@ -106,3 +106,9 @@ Dashboard indipendente per Emanuele, progettata come PWA statica senza backend.
 - Accensione/spegnimento distinti e confermati dal nuovo stato HA quando disponibile. Le scorciatoie app a TV spenta inviano una richiesta di accensione, attendono stato operativo e sorgenti effettive prima di invocare select_source; timeout e messaggi distinti, nessuna ripetizione automatica del magic packet. Se già accesa, nessuna richiesta di accensione. Verifica del target a ogni fase, blocco di comandi simultanei sulla stessa TV.
 - Telecomando LG con navigazione, canale, numeri, menu, info, uscita, play/pausa, volume e mute; sorgenti HDMI e app effettive. Nessuna modifica al plastico, agli altri dispositivi o alla sincronizzazione.
 - Verificati sintassi JS e simulazioni del flusso HA; da collaudare sulla TV reale e sulla rete da remoto (il fatto che il pulsante sia presente non prova la consegna del magic packet).
+
+
+## Smart Home v76 — video e schermo LG
+- Confermati dall'utente da remoto: accensione via Wake-on-LAN, apertura YouTube, volume. Rimosse scorciatoie Apple TV e DAZN dalla TV; Spotify abilitato solo se presente nelle sorgenti effettive (accettato anche Spotify Music).
+- Sezione video YouTube: convalida ID/link ufficiale, accensione se necessaria e invio deep link webOS tramite system.launcher/launch; compatibilità con LG C4 e riproduzione effettiva non ancora confermate. Nessun invio a speaker o Cast di altri dispositivi.
+- Schermo TV: predisposta anteprima manuale autenticata da un'unica entità camera riconosciuta come TV Screen/Schermo TV. Nessuna pubblicazione, archiviazione o acquisizione automatica; URL blob revocati alla chiusura o cambio sorgente. Integrazione opzionale LG TV Capture da installare separatamente su HA (snapshot limitati, non streaming, contenuto protetto eventualmente nero); non effettuata installazione sul server. Test di sintassi, parsing URL e riconoscimento camera riusciti. Collaudo reale ancora necessario.
