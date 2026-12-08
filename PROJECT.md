@@ -85,3 +85,8 @@ Dashboard indipendente per Emanuele, progettata come PWA statica senza backend.
 - Proiezione comune per mesh WebGL, marker e ancoraggi; coordinate e scala del plastico preservate. La vista predefinita resta obliqua e il punto sotto le dita rimane ancorato durante l'inclinazione.
 - Visibilità figurine: intersezione del raggio ortografico con i segmenti delle pareti, considerando elevazione della camera, altezza dispositivo e sezionamento dinamico. Le lampade restano visibili; vetri e aperture non bloccano; in Organizza e in pianta tutti i device sono accessibili. Marker nascosti non sono cliccabili e riemergono quando la visuale è libera. Nessun cambiamento a dati, geometria in pianta o integrazioni domotiche.
 - Verificate sintassi, proiezione e simulazione WebGL; casi di occlusione, apertura, luce e inclinazione vs pinch/rotazione. Collaudo tattile e grafico reale Android ancora necessario.
+
+
+## Plastico v72 — manipolazione simultanea
+- Eliminato il blocco per tipo di gesto: spostamento verticale del centro delle due dita (inclinazione), angolo reciproco (rotazione) e distanza reciproca (zoom) sono applicati insieme, preservando l'ancoraggio. Verso invertito: gesto verso l'alto abbassa l'elevazione; verso il basso alza fino alla planimetria. Limiti responsivi anche invertendo immediatamente il gesto. Editor arredi e ripiego 2D mantengono il pan a due dita senza inclinazione. Nessuna variazione ad arredi, dispositivi o pareti.
+- Test sintattico e simulazione simultanea di zoom/rotazione/inclinazione, inversione al limite e pan in editor riusciti; test tattile su Android da confermare.
