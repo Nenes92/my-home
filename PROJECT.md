@@ -99,3 +99,10 @@ Dashboard indipendente per Emanuele, progettata come PWA statica senza backend.
 - Pairing LG webOS confermato dall'utente a TV accesa. Accensione remota ancora da configurare e collaudare in Home Assistant (Wake-on-LAN o HDMI-CEC); nessun comando di accensione simulato.
 - Con TV spenta/standby, app, sorgenti e volume non sono azionabili; messaggio esplicito quando HA non espone turn_on. Le scorciatoie verificano nuovamente stato e sorgente effettiva prima dell'invio; aggiornamento del pannello al cambio della lista sorgenti. Nessuna modifica al plastico, inventario o altri dispositivi.
 - Sintassi degli script e quattro casi di test del comando sorgente verificati; distribuzione Pages e comandi reali da collaudare su telefono.
+
+
+## Smart Home v75 — TV e Wake-on-LAN
+- L'utente ha confermato con schermata l'esistenza del dispositivo Wake-on-LAN della TV, già associato al dispositivo LG webOS in Home Assistant. La PWA rileva a runtime un solo pulsante HA di nome esatto «TV wake on lan» (oppure equivalente entity ID), senza MAC, IP o credenziali nel repo; in caso di assenza/ambiguità non invia magic packet. Fallback a media_player.turn_on solo se HA ne espone la capacità.
+- Accensione/spegnimento distinti e confermati dal nuovo stato HA quando disponibile. Le scorciatoie app a TV spenta inviano una richiesta di accensione, attendono stato operativo e sorgenti effettive prima di invocare select_source; timeout e messaggi distinti, nessuna ripetizione automatica del magic packet. Se già accesa, nessuna richiesta di accensione. Verifica del target a ogni fase, blocco di comandi simultanei sulla stessa TV.
+- Telecomando LG con navigazione, canale, numeri, menu, info, uscita, play/pausa, volume e mute; sorgenti HDMI e app effettive. Nessuna modifica al plastico, agli altri dispositivi o alla sincronizzazione.
+- Verificati sintassi JS e simulazioni del flusso HA; da collaudare sulla TV reale e sulla rete da remoto (il fatto che il pulsante sia presente non prova la consegna del magic packet).
