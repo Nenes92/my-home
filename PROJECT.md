@@ -55,3 +55,11 @@ Dashboard indipendente per Emanuele, progettata come PWA statica senza backend.
 ## Plastico v67 — vincoli di non regressione
 - Figurine libere senza riquadro, anche in modalità Dispositivi; area di tocco invisibile. Conservare feedback animato, zoom e rotazione.
 - Non alterare zone, pareti, porte o posizioni salvate senza esplicita correzione. Modificare arredo e superfici di aggancio insieme, usando il filmato di riferimento privato (non nel repository). Studio: scrivania a L in fondo a destra entrando, con terrazzo a sinistra; cucina: spazio libero dopo il forno. Misure illustrative, non rilevate.
+
+## Plastico v68 — revisione spaziale del filmato
+- Riferimento privato 00:00–01:38, ispezione a intervalli di 0,5 s, con fotogrammi di dettaglio. Non archiviare il filmato nel repo. Coordinate illustrative: non sono misure edilizie.
+- 00:00–00:16 ingresso e salotto: porta sul lato ovest, termosifone sul lato soggiorno della paretina trasversale che separa la cucina; divano a L verso parete verde, TV e soundbar a parete, nessun mobile TV a terra. Tavolo interno quadrato.
+- 00:16–00:30 cucina: ritorno a L con frigorifero alla fine del tratto corto; forno alla fine del tratto lungo; ciotole su tappetino nel vano adiacente al forno e vicino alla parete, non nel passaggio.
+- 00:30–00:48 terrazzo: lavatoio e sedie impilate all'estremità cucina; tavolo rettangolare verso salotto; scaffale lato casa vicino alla portafinestra del soggiorno.
+- 00:48–01:13 zona notte: bagno grande con vasca a sinistra, lavabo a destra entrando e sanitari verso finestra; bagnetto con lavabo davanti e doccia a destra entrando dalla camera, finestra a sinistra. Camera: conservare testata, armadio e cabina già previsti; non inferire misure o interventi successivi dal video.
+- 01:13–01:38 studio, balcone e ritorno: scrivania a L in fondo a destra, portafinestra a sinistra; poltrona sotto mappa, stendino a lato sul terrazzino. Controllo ingombri con pianta derivata dallo stesso modello. Preservare le posizioni salvate, marker senza riquadri e gesti della v67. Test sintattico eseguito, test WebGL sul dispositivo ancora necessario.
