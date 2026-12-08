@@ -48,3 +48,6 @@ Dashboard indipendente per Emanuele, progettata come PWA statica senza backend.
 - Contatori e animazioni basati su stati HA, scenari luce con conferma esplicita, viste audio e telecamere. Meteo e presenza se HA espone entità, temperatura se esiste un solo climate con misura; appuntamento se calendario HA disponibile. Nessuna supposizione sui dati mancanti.
 - Ricerca Music Assistant via azioni REST HA, scelta esplicita del lettore, verifica servizio. Test con rete reale da fare dopo configurazione Spotify/UTM. Gruppi dipendono dalla compatibilità degli altoparlanti.
 - Amara e Plants inviano riepiloghi minimi solo alla finestra My Home same-origin quando aperte nel frame; cache sessione con data e scadenza 24 ore. Nessun archivio copiato. Home Assistant: ultima rilevazione in sessione, scadenza 1 ora. Budgeting cross-origin con cookie separato, integrazione autenticata ancora da progettare; Calendar originale resta accessibile e riepilogo HA opzionale.
+
+## My Photos v65
+- Archivio Immich indipendente, collegamento HTTPS Tailscale salvato solo sul dispositivo; nessuna foto o credenziale nella dashboard. Piano installazione e migrazione non distruttiva in MY-PHOTOS.md. Server ancora da installare e verificare.
