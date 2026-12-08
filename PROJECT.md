@@ -90,3 +90,6 @@ Dashboard indipendente per Emanuele, progettata come PWA statica senza backend.
 ## Plastico v72 — manipolazione simultanea
 - Eliminato il blocco per tipo di gesto: spostamento verticale del centro delle due dita (inclinazione), angolo reciproco (rotazione) e distanza reciproca (zoom) sono applicati insieme, preservando l'ancoraggio. Verso invertito: gesto verso l'alto abbassa l'elevazione; verso il basso alza fino alla planimetria. Limiti responsivi anche invertendo immediatamente il gesto. Editor arredi e ripiego 2D mantengono il pan a due dita senza inclinazione. Nessuna variazione ad arredi, dispositivi o pareti.
 - Test sintattico e simulazione simultanea di zoom/rotazione/inclinazione, inversione al limite e pan in editor riusciti; test tattile su Android da confermare.
+
+## Standard zoom My Home (08/12/2026)
+- Niente pinch-to-zoom globale nelle schermate controllate dall'app; mantenere scroll, navigazione e gesti del sistema. Zoom contestuale solo nei contenuti dedicati (Ricordi e foto Amara, foto My Plants, mappa 2D/3D Smart Home); Budgeting, My Home e Calendar non prevedono zoom globale. Calendar esterno Google non è controllabile da My Home. Future app devono rispettare lo standard; verificare su Android e iOS, preservando le impostazioni di accessibilità del sistema.
