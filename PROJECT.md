@@ -70,3 +70,11 @@ Dashboard indipendente per Emanuele, progettata come PWA statica senza backend.
 - Superfici di appoggio coerenti con il mobile ruotato/spostato e non disponibili se il mobile è nascosto. Pareti, porte e impianti fissi invariati. Ingombri illustrativi: armadio da 110 unità a 55 unità/m (2 m), posizione stimata; frigorifero con ante e maniglie, senza dissolvenza individuale.
 - Vista Dispositivi: arredi attenuati, nomi stanze discreti, monitor dello studio più neutri, riferimenti tratteggiati a terra per TV/soundbar e limite visivo alla dimensione dei due marker in zoom. Figurine senza riquadri, controlli e connessioni preesistenti invariati.
 - Verificati sintassi degli script e trasformazioni geometriche di traslazione/rotazione e recupero libreria; collaudo visivo e gesti su telefono da effettuare.
+
+
+## Plastico v70 — pareti dinamiche e gesti
+- Cucina: aggiunto modulo/ripiano da 60 cm (33 unità), frigorifero spostato al termine del lato corto, spalletta e apertura adiacente riallineate di 33 unità per non ostruire l'ingresso (misure illustrative, non rilevate). Altri ambienti e coordinate dei dispositivi invariati. Superficie per aggancio dispositivi inclusa.
+- Solo viste 2D e nuovo WebGL 3D. In caso di WebGL non disponibile, ripiego 2D. Eliminati pulsanti rotazione, zoom, reset e vecchio motore; gesti a una/due dita, doppio tocco sul vuoto per ripristino, selezione stanza opzionale.
+- Pareti/infissi/porte su mesh separate: altezza e opacità in funzione di orientamento e centro visuale, riduzione progressiva delle stanze circostanti a zoom ravvicinato. Specchi e decorazioni murali seguono la rispettiva parete. Arredi ulteriormente attenuati, indicatori dei dispositivi invariati.
+- Arredamento: nessun mobile selezionato all'apertura; trascinare su un mobile non selezionato sposta la vista. Tocco breve seleziona, trascinamento successivo muove solo il selezionato; secondo dito annulla anteprima del mobile e consente navigazione. Persistenza e sincronizzazione preesistenti invariate.
+- Verificata sintassi JS, geometria cucina, simulazione mesh/dissolvenza e gesti. Test visivo e WebGL reale su telefono ancora da effettuare.
