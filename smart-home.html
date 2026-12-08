@@ -167,7 +167,7 @@ const audioSignature=s=>JSON.stringify([s?.entity_id,s?.state,Number(s?.attribut
 const tvAwake=s=>mediaReady(s)&&!['off','standby'].includes(s.state);
 let tvWakeButtons=[];
 const tvOps=new Map(),tvNotices=new Map();
-const tvApps=[['Netflix',/^netflix$/i,'netflix'],['YouTube',/^youtube$/i,'youtube'],['Disney+',/^disney(?:\+| plus)?$/i,'disney'],['Prime Video',/^(?:amazon )?(?:prime video|instant video|video)$/i,''],['Spotify',/^spotify$/i,'spotify'],['Apple TV',/^apple tv\+?$/i,''],['DAZN',/^dazn$/i,''],['RaiPlay',/^rai\s*play$/i,'']];
+const tvApps=[['Netflix',/^netflix$/i,'netflix'],['YouTube',/^youtube$/i,'youtube'],['Disney+',/^disney(?:\+| plus)?$/i,'disney'],['Prime Video',/^(?:prime video|amazon (?:prime video|instant video|video))$/i,''],['Spotify',/^spotify$/i,'spotify'],['Apple TV',/^apple tv\+?$/i,''],['DAZN',/^dazn$/i,''],['RaiPlay',/^rai\s*play$/i,'']];
 function tvWakeMatches(d,b){if(!tv(d)||!/^button\.[a-z0-9_]+$/.test(b?.entity_id||''))return false;const key=norm(d.name+' wake on lan');return [norm(b.attributes?.friendly_name),norm(b.entity_id.split('.')[1])].includes(key)}
 function tvWakeButton(d){const found=tvWakeButtons.filter(b=>tvWakeMatches(d,b));return found.length===1&&found[0].state!=='unavailable'?found[0]:null}
 function tvCanWake(d,s){return !!s&&(!!tvWakeButton(d)||feature(s,128))}
