@@ -116,3 +116,7 @@ Dashboard indipendente per Emanuele, progettata come PWA statica senza backend.
 
 ## Smart Home v77 — chiusura popup
 - Confermata dall'utente l'anteprima LG TV Capture su TV reale (acquisizione manuale ogni 60 secondi). I quattro dialoghi Smart Home si chiudono con un tocco sullo sfondo esterno, mantenendo la X e il normale cleanup; trascinamenti e tocchi interni non chiudono. L'editor chiede conferma se contiene modifiche non salvate. Nessuna modifica a plastico, sincronizzazione o controlli dispositivi. Sintassi e sei simulazioni di interazione verificate; collaudo Android da effettuare.
+
+
+## Smart Home v78 — Spotify LG
+- Riconoscimento della sorgente Spotify effettiva anche con nome «Spotify - Music and Podcasts» (documentazione LG webOS HA) o equivalente italiano; stesso rilevatore per scorciatoia e nota. Mantiene controllo di univocità e invia il nome esatto restituito da HA. Sette test di corrispondenza e sintassi riusciti; disponibilità reale dell'app da verificare sulla TV.
