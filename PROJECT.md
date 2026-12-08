@@ -93,3 +93,9 @@ Dashboard indipendente per Emanuele, progettata come PWA statica senza backend.
 
 ## Standard zoom My Home (08/12/2026)
 - Niente pinch-to-zoom globale nelle schermate controllate dall'app; mantenere scroll, navigazione e gesti del sistema. Zoom contestuale solo nei contenuti dedicati (Ricordi e foto Amara, foto My Plants, mappa 2D/3D Smart Home); Budgeting, My Home e Calendar non prevedono zoom globale. Calendar esterno Google non è controllabile da My Home. Future app devono rispettare lo standard; verificare su Android e iOS, preservando le impostazioni di accessibilità del sistema.
+
+
+## Smart Home v74 — controlli LG webOS
+- Pairing LG webOS confermato dall'utente a TV accesa. Accensione remota ancora da configurare e collaudare in Home Assistant (Wake-on-LAN o HDMI-CEC); nessun comando di accensione simulato.
+- Con TV spenta/standby, app, sorgenti e volume non sono azionabili; messaggio esplicito quando HA non espone turn_on. Le scorciatoie verificano nuovamente stato e sorgente effettiva prima dell'invio; aggiornamento del pannello al cambio della lista sorgenti. Nessuna modifica al plastico, inventario o altri dispositivi.
+- Sintassi degli script e quattro casi di test del comando sorgente verificati; distribuzione Pages e comandi reali da collaudare su telefono.
