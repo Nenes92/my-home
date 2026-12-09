@@ -170,3 +170,7 @@ Dashboard indipendente per Emanuele, progettata come PWA statica senza backend.
 
 ## Smart Home v89 — solo Plastico
 - Rimossa la vista alternativa Stanze dal selettore; il plastico è sempre attivo. Restano disponibili la scelta rapida delle singole stanze, Organizza, Arredamento, le viste 2D/3D e i dispositivi. Nessuna modifica all’inventario, agli abbinamenti HA o alle posizioni salvate.
+
+## Smart Home v90 — ripristino spostamenti e cucina
+- Annulla nel plastico: ultimi 30 interventi della sessione su dispositivi (posizione, stanza, altezza, rotazione, dimensione e aggancio a superfici) e arredi; ripristino dei soli campi modificati, senza sovrascrivere valori cambiati altrove. Cronologia separata per account; nessun comando fisico HA.
+- Cucina: ante verso l'interno, pensili a L e due elementi orizzontali, doppia anta lavello, lavastoviglie, cassetti, anta stretta e forno a mezza colonna; scorciatoia Cucina. Controllo conservativo delle figurine dietro pareti visibili in 3D.
