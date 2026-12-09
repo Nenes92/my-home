@@ -120,3 +120,8 @@ Dashboard indipendente per Emanuele, progettata come PWA statica senza backend.
 
 ## Smart Home v78 — Spotify LG
 - Riconoscimento della sorgente Spotify effettiva anche con nome «Spotify - Music and Podcasts» (documentazione LG webOS HA) o equivalente italiano; stesso rilevatore per scorciatoia e nota. Mantiene controllo di univocità e invia il nome esatto restituito da HA. Sette test di corrispondenza e sintassi riusciti; disponibilità reale dell'app da verificare sulla TV.
+
+
+## Plastico v79 — scorciatoie stanze e occlusione
+- Sostituita tendina con nove pulsanti visibili e accessibili, animazione centrata sulle coordinate del locale (520 ms, disattivata con preferenza movimento ridotto). Gesti manuali interrompono il viaggio, panoramica con doppio tocco mantenuta; nessuna modifica alle coordinate di stanze, dispositivi e arredi.
+- Raggi ortografici contro lo spessore dei muri, inclusi quelli fuori dal locale inquadrato; a bassa elevazione le pareti ancora in piedi occludono anche se semi-trasparenti. Valutazione della sagoma per figurine grandi; occultamento di figurina, testo, interazione e ancoraggio insieme. Restano visibili luci, aperture e vetri, pianta 2D ed editor. Test sintattico, nove casi di occlusione, quattro centrature e cinque simulazioni di animazione passati; verifica visiva sul telefono ancora necessaria.
