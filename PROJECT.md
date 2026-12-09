@@ -129,3 +129,6 @@ Dashboard indipendente per Emanuele, progettata come PWA statica senza backend.
 
 ## Plastico v80 — inquadrature dagli angoli
 - Ogni stanza ha una vista 3D dedicata: Open Space dal lato frigorifero (nord-ovest, -135°), Terrazzo dall'esterno verso casa (nord-est, +135°), Studio e Terrazzino dal sud-ovest (-45°), Camera e Bagnetto dal sud-est (+45°), Bagno da nord-est, Disimpegno da sud-ovest. Inclinazioni 45–50° per leggibilità; volo di 740 ms con centratura, rotazione nel verso più breve, inclinazione e zoom simultanei. Panoramica torna alla vista predefinita. Gesti manuali, movimento ridotto, 2D/editor e fallback WebGL invariati. Sintassi e 31 simulazioni riuscite; verifica visiva Android ancora necessaria. Nessuna modifica a geometria, dati, dispositivi o integrazioni.
+
+## Plastico v81 — trascinamento dispositivi
+- Un solo gestore dei puntatori SVG distingue selezione/trascinamento dei device e navigazione: in Organizza si trascina direttamente la figurina, sul vuoto si muove la casa. Due dita annullano l'anteprima e mantengono i gesti 3D; rilascio fuori stanza o annullamento ripristinano la posizione. Salvataggio solo al rilascio valido, con rollback se fallisce. Inquadrature v80, arredi e integrazioni invariati. Sintassi e dieci simulazioni riuscite; verifica fisica Android ancora necessaria.
