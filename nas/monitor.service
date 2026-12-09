@@ -1,0 +1,18 @@
+[Unit]
+Description=My NAS read-only monitor
+After=network.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+EnvironmentFile=/etc/my-nas-monitor.env
+ExecStart=/usr/bin/python3 /opt/my-nas/monitor.py
+Restart=on-failure
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+RestrictSUIDSGID=yes
+
+[Install]
+WantedBy=multi-user.target

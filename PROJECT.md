@@ -174,3 +174,7 @@ Dashboard indipendente per Emanuele, progettata come PWA statica senza backend.
 ## Smart Home v90 — ripristino spostamenti e cucina
 - Annulla nel plastico: ultimi 30 interventi della sessione su dispositivi (posizione, stanza, altezza, rotazione, dimensione e aggancio a superfici) e arredi; ripristino dei soli campi modificati, senza sovrascrivere valori cambiati altrove. Cronologia separata per account; nessun comando fisico HA.
 - Cucina: ante verso l'interno, pensili a L e due elementi orizzontali, doppia anta lavello, lavastoviglie, cassetti, anta stretta e forno a mezza colonna; scorciatoia Cucina. Controllo conservativo delle figurine dietro pareti visibili in 3D.
+
+## My Home v91 — My NAS
+- Widget cliccabile e pagina di sola lettura con CPU, temperatura, RAM, disco esterno, uptime e load; polling solo ogni 30 secondi e stato non raggiungibile senza metriche fittizie.
+- Monitor Linux in nas/ con servizio systemd, accesso privato HTTPS Tailscale e chiave dedicata locale; consultare nas/README.md. Installazione e connessione sullo ZenBook ancora da verificare.
