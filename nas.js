@@ -47,5 +47,5 @@
     get('nas-forget').addEventListener('click',()=>{try{localStorage.removeItem(key);localStorage.removeItem(cacheKey);get('nas-url').value='';get('nas-token').value='';get('nas-token').placeholder='Chiave privata';set('nas-message','Configurazione rimossa.');refresh()}catch{}});
     get('nas-refresh').addEventListener('click',refresh);
   }
-  if(get('nas-status')){refresh();setInterval(()=>{if(!document.hidden&&!get('dashboard')?.hidden)refresh()},30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});window.addEventListener('storage',e=>{if(e.key===key)refresh()})}
+  if(get('nas-status')){refresh();setInterval(()=>{if(!document.hidden&&!get('dashboard')?.hidden)refresh()},10000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});window.addEventListener('storage',e=>{if(e.key===key)refresh()})}
 })();
