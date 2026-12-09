@@ -178,3 +178,7 @@ Dashboard indipendente per Emanuele, progettata come PWA statica senza backend.
 ## My Home v91 — My NAS
 - Widget cliccabile e pagina di sola lettura con CPU, temperatura, RAM, disco esterno, uptime e load; polling solo ogni 30 secondi e stato non raggiungibile senza metriche fittizie.
 - Monitor Linux in nas/ con servizio systemd, accesso privato HTTPS Tailscale e chiave dedicata locale; consultare nas/README.md. Installazione e connessione sullo ZenBook ancora da verificare.
+
+## My Home v92 — riepiloghi persistenti
+- Dashboard: ultimi riepiloghi conservati per sessione del profilo; rilevazione all’apertura/ripresa, senza aprire manualmente i moduli. Widgets con dati precedenti e data di aggiornamento.
+- Smart Home: lettura riepilogo in iframe senza scene/comandi o modifiche all’inventario, con vault cifrato esistente; nessun nuovo token in chiaro. NAS: ultimo campione conservato anche se non raggiungibile, senza mostrare stato online falso.
