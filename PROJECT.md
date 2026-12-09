@@ -167,3 +167,6 @@ Dashboard indipendente per Emanuele, progettata come PWA statica senza backend.
 - Tocco sulla figurina telecamera: video e audio in ricezione WebRTC mediante WebSocket HA autenticato; fallback HLS nativo ove disponibile, altrimenti anteprima esplicitamente non in diretta. Audio attivabile, nessuna richiesta microfono, nessuna registrazione o salvataggio dei flussi. Chiusura, cambio pagina e app in background liberano il lettore. Non sono state modificate porte o credenziali.
 - Recupero delle telecamere importate senza stanza se il nome HA identifica la stanza. Luce corridoio: quando HA restituisce un'entità univoca, associa e sposta la vecchia Seconda luce camera nel corridoio, senza sovrascrivere una diversa associazione esplicita né duplicare una luce già associata.
 - Test di sintassi e simulazioni locali; da verificare riproduzione effettiva/audio su POCO e compatibilità del profilo ONVIF attraverso Tailscale.
+
+## Smart Home v89 — solo Plastico
+- Rimossa la vista alternativa Stanze dal selettore; il plastico è sempre attivo. Restano disponibili la scelta rapida delle singole stanze, Organizza, Arredamento, le viste 2D/3D e i dispositivi. Nessuna modifica all’inventario, agli abbinamenti HA o alle posizioni salvate.
