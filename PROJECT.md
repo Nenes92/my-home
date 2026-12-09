@@ -132,3 +132,8 @@ Dashboard indipendente per Emanuele, progettata come PWA statica senza backend.
 
 ## Plastico v81 — trascinamento dispositivi
 - Un solo gestore dei puntatori SVG distingue selezione/trascinamento dei device e navigazione: in Organizza si trascina direttamente la figurina, sul vuoto si muove la casa. Due dita annullano l'anteprima e mantengono i gesti 3D; rilascio fuori stanza o annullamento ripristinano la posizione. Salvataggio solo al rilascio valido, con rollback se fallisce. Inquadrature v80, arredi e integrazioni invariati. Sintassi e dieci simulazioni riuscite; verifica fisica Android ancora necessaria.
+
+## Navigazione uniforme v82 (09/12/2026)
+- Amara v198 e My Plants v62: la freccia e il secondo Indietro confermano il ritorno esplicito al contenitore same-origin; il primo Indietro informa My Home. Il contenitore annulla l'avviso se si riprende a interagire, conserva il fallback per iframe e carica le versioni aggiornate.
+- Smart Home e My Photos: freccia esplicita alla dashboard, guardia locale per il doppio Indietro entro 2,5 secondi, sessione aggiornata anche dopo ricarica. Funzionalità interne e archivi invariati. Sintassi e simulazioni verificate; prova Android con ciascuna app come prima app, dopo un'altra e con cronologia esaurita ancora aperta.
+- Budgeting esterno: nel sorgente verificati link espliciti alla dashboard e guardia doppio Indietro dalla Home; comportamento della PWA/browsing cross-origin da verificare su Android. Google Calendar e Immich esterni non consentono il controllo della propria cronologia da My Home.
