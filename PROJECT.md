@@ -187,3 +187,8 @@ Dashboard indipendente per Emanuele, progettata come PWA statica senza backend.
 - Plastico: ogni modifica manuale della posizione, orientamento, altezza o dimensione registra una revisione; la sincronizzazione usa l’intero collocamento più recente e non interrompe il trascinamento. Il plastico si aggiornа anche quando cambia l’inventario, senza ricaricare la pagina. Le coordinate esistenti non vengono reinizializzate.
 - Porte scorrevoli tra Open Space e corridoio e tra Camera e Bagnetto, rappresentate in 2D e 3D; passaggio libero verso la cabina armadio. Geometria delle stanze invariata.
 - Telecamere ONVIF: mantenuto il pannello diretta WebRTC/HLS, audio su richiesta e anteprima esplicitamente non live quando la diretta non è disponibile. Verifica sui dispositivi reali ancora necessaria.
+
+## My Home / Smart Home v100 — diretta compatibile e plastico pulito
+- Proiezioni tratteggiate TV, soundbar e telecamere soltanto durante un trascinamento o modifica del dispositivo selezionato in Organizza; nessuna modifica alle coordinate, pareti o inventario.
+- Telecamere: anteprima avviata subito all’apertura, negoziazione secondo capacità HA, timeout WebRTC ridotto quando HLS è disponibile. HLS tramite hls.js 1.6.13 fornito localmente (Apache-2.0, licenza in vendor), anche su Chrome Android; ripiego MJPEG senza audio, poi anteprima distinta dalla diretta. Diagnosi visibile, audio attivabile, chiusura del flusso quando si esce. URL camera-scoped temporanei e flussi solo sul server HA privato; nessun token persistito, nessuna registrazione, nessun CDN a runtime.
+- Test simulati HLS-only, rifiuto WebRTC, errore HLS e fallback MJPEG, arresto del lettore; riproduzione effettiva da verificare sulle telecamere ONVIF reali.
