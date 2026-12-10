@@ -154,7 +154,7 @@ body{background:radial-gradient(ellipse at 35% 0,#28364f 0,#151d2b 45%,#10141e 8
 #ha-light-dialog:has(.music-simple) #ha-light-close{flex:0 0 42px;width:42px;height:42px;padding:0;display:grid;place-items:center}
 #ha-light-dialog:has(.music-simple) #ha-light-actions{width:100%;min-width:0;max-width:100%}
 .music-simple{grid-template-columns:minmax(0,1fr);gap:10px;width:100%;min-width:0}
-.music-simple .music-player-pane,.music-simple .music-library,.music-simple .music-group,.music-simple .music-shelf{
+.music-simple .music-player-pane,.music-simple .music-library,.music-simple .music-speaker-pane,.music-simple .music-group,.music-simple .music-shelf{
   display:grid;grid-template-columns:minmax(0,1fr);min-width:0;max-width:100%;gap:8px;align-content:start;
 }
 .music-simple .music-player-head,.music-simple .music-player-volume,.music-simple .media-controls,.music-simple .media-volume,.music-simple .media-hero,.music-simple .music-bubble,.music-simple .music-shelf-title{min-width:0;max-width:100%}
@@ -196,8 +196,9 @@ body{background:radial-gradient(ellipse at 35% 0,#28364f 0,#151d2b 45%,#10141e 8
 @media(orientation:landscape) and (min-width:740px){
   #ha-light-dialog:has(.music-simple){width:min(1120px,calc(100% - 28px));max-width:calc(100% - 28px);padding:clamp(12px,2vw,20px)}
   .music-simple{grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);align-items:start;gap:16px}
-  .music-simple .music-library{border-left:1px solid #8eafff24;padding-left:14px}
-  .music-simple .music-player-head{grid-template-columns:minmax(0,1fr);gap:4px}
+  .music-simple .music-player-pane{grid-column:1/-1}
+  .music-simple .music-speaker-pane{border-left:1px solid #8eafff24;padding-left:14px}
+  .music-simple .music-player-head{grid-template-columns:minmax(0,1fr) auto;gap:4px}
   .music-simple .group-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
   .music-simple .music-card strong{font-size:12px}
 }
@@ -381,7 +382,47 @@ const musicAccountKey=()=>storageKey+':music:'+base;
 const musicRead=(suffix,fallback)=>{try{return JSON.parse(localStorage.getItem(musicAccountKey()+suffix)||'null')??fallback}catch{return fallback}};
 const musicWrite=(suffix,value)=>{try{localStorage.setItem(musicAccountKey()+suffix,JSON.stringify(value))}catch{}};
 const musicSpotifyUri=v=>{const m=String(v||'').match(/^(?:spotify:(track|playlist|album|artist):|spotify:\/\/(track|playlist|album|artist)\/|https:\/\/open\.spotify\.com\/(track|playlist|album|artist)\/)([a-zA-Z0-9]+)(?:\?[^#]*)?$/);return m?{type:m[1]||m[2]||m[3],id:m[4],uri:'spotify:'+ (m[1]||m[2]||m[3])+':'+m[4]}:null};
-const musicMAUri=x=>'spotify://'+x.type+'/'+x.id;
+const musicMAUri=x=>x.maUri||'spotify://'+x.type+'/'+x.id;
+// Music Assistant may return a provider instance instead of the provider domain.
+function musicResult(x,type){
+  if(!x||!x.name)return null;
+  const image=x.image||x.thumbnail||x.metadata?.images?.[0]?.path,artist=(x.artists||[]).map(a=>a.name).filter(Boolean).join(', ');
+  const u=musicSpotifyUri(x.uri);
+  if(u)return {title:x.name,uri:u.uri,type:u.type,image,artist};
+  const instance=String(x.uri||'').match(/^spotify(?:[_-][a-zA-Z0-9_-]+):\/\/(track|playlist|album|artist)\/([a-zA-Z0-9]+)$/i);
+  if(instance)return {title:x.name,uri:x.uri,type:instance[1],image,artist,library:true};
+  const mappings=Array.isArray(x.provider_mappings)?x.provider_mappings:[],spotify=mappings.find(m=>(m.provider_domain==='spotify'||/^spotify(?:[_-]|$)/.test(String(m.provider_instance||'')))&&/^[a-zA-Z0-9]+$/.test(m.item_id||''));
+  if(spotify)return {title:x.name,uri:'spotify:'+type+':'+spotify.item_id,type,image,artist};
+  if(mappings.length)return null;
+  return /^library:\/\/(?:track|playlist|album|artist)\/[a-zA-Z0-9_-]+$/.test(x.uri||'')?{title:x.name,uri:x.uri,type,library:true,image,artist}:null;
+}
+function musicCommand(domain,action,body){
+  const current=epoch,host=base,secret=token;
+  return new Promise((resolve,reject)=>{
+    let ws,timer,done=false;
+    const finish=(error,result)=>{if(done)return;done=true;clearTimeout(timer);try{ws?.close()}catch{}error?reject(error):resolve(result)};
+    try{
+      ws=new WebSocket(host.replace(/^https:/,'wss:').replace(/^http:/,'ws:')+'/api/websocket');
+      timer=setTimeout(()=>finish(Error('Home Assistant non ha risposto al comando.')),15000);
+      ws.onmessage=e=>{
+        if(current!==epoch){finish(Error('Connessione cambiata'));return}
+        let m;try{m=JSON.parse(e.data)}catch{return}
+        if(m.type==='auth_required')ws.send(JSON.stringify({type:'auth',access_token:secret}));
+        else if(m.type==='auth_invalid')finish(Error('HTTP 401'));
+        else if(m.type==='auth_ok')ws.send(JSON.stringify({id:1,type:'call_service',domain,service:action,service_data:body}));
+        else if(m.type==='result'&&m.id===1){
+          if(m.success){finish(null,m.result);return}
+          const detail=String(m.error?.message||'').replace(/https?:\/\/\S+|\b[A-Za-z0-9_-]{35,}\b/g,'[omesso]').slice(0,180);
+          const cut=action==='join'?'Aggiunta altoparlante':action==='unjoin'?'Rimozione altoparlante':action==='transfer_queue'?'Trasferimento musica':action==='turn_on'?'Attivazione gruppo':'Comando musicale';
+          const hint=/group|member|sync|unsupported|not support/i.test(detail)&&['join','unjoin','turn_on'].includes(action)?' Verifica che il gruppo abbia i membri dinamici attivi.':'';
+          finish(Error(cut+': '+(detail||'comando rifiutato')+hint));
+        }
+      };
+      ws.onerror=()=>finish(Error('Connessione ai comandi musicali non disponibile.'));
+      ws.onclose=()=>finish(Error('Connessione ai comandi musicali chiusa.'));
+    }catch(e){finish(e)}
+  });
+}
 function musicLink(label,url){const a=el('a',label,'music-link');a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a}
 function panelFigurine(d){const n=figurine(d),svg=n.querySelector('svg');svg.innerHTML=mapDeviceArt(d);if(['tv','soundbar'].includes(d.type))svg.setAttribute('viewBox','-27 0 126 68');n.classList.add('panel-figurine');return n}
 function musicCard(icon,title,subtitle,action){const b=btn('',action,'music-card sh-icon-button');const visual=typeof icon==='string'?shIcon(icon==='🏠'?'house':icon==='🟢'?'spotify':icon==='🎧'?'playlists':'track'):icon;b.append(visual,el('strong',title),el('small',subtitle));return b}
@@ -414,8 +455,8 @@ function audioPanel(d,s){
   const box=q('light-actions'),current=epoch;
   box.replaceChildren();box.dataset.audioSignature=audioSignature(s);box.dataset.audioDevice=d.id;box.dataset.audioConnected=String(connected);
   q('light-name').textContent=d.name;q('light-state').textContent=mediaDescription(s);
-  const deck=el('div',undefined,'media-deck music-deck music-simple'),head=el('div',undefined,'music-player-head'),vol=el('div',undefined,'music-player-volume'),groups=el('div',undefined,'music-group'),items=el('div',undefined,'music-library'),statusLine=el('p','','media-note'),playerPane=el('div',undefined,'music-player-pane');
-  statusLine.setAttribute('role','status');box.append(deck);playerPane.append(head,vol,groups,statusLine);deck.append(playerPane,items);
+  const deck=el('div',undefined,'media-deck music-deck music-simple'),head=el('div',undefined,'music-player-head'),vol=el('div',undefined,'music-player-volume'),groups=el('div',undefined,'music-group'),items=el('div',undefined,'music-library'),statusLine=el('p','','media-note'),playerPane=el('div',undefined,'music-player-pane'),speakerPane=el('div',undefined,'music-speaker-pane');
+  statusLine.setAttribute('role','status');box.append(deck);playerPane.append(head,vol);speakerPane.append(groups,statusLine);deck.append(playerPane,items,speakerPane);
   const own=()=>q('light-dialog').open&&activeId===d.id&&epoch===current&&deck.isConnected;
   let info=null,account=null,lastSig='',pending=false,chosen=null,request=0,groupSig='';
   const tell=v=>{if(own())statusLine.textContent=v};
@@ -429,19 +470,33 @@ function audioPanel(d,s){
   const selection=()=>activeIds().length?activeIds():(chosen??initial());
   const control=()=>musicActive(universal())?universal():speaker();
   const guard=()=>{if(current!==epoch||!connected)throw Error('Connessione non disponibile')};
-  async function service(action,id,args={}){guard();await api('/api/services/media_player/'+action,{entity_id:id,...args})}
+  async function service(action,id,args={}){guard();await musicCommand('media_player',action,{entity_id:id,...args})}
   async function waitGroup(id,test){
     for(let i=0;i<7;i++){guard();await refresh();const g=states.get(id);if(mediaReady(g)&&test(g))return g;await new Promise(r=>setTimeout(r,350))}
     throw Error('Gli altoparlanti non hanno ancora risposto. Riprova.');
   }
   async function transaction(fn){if(!own()||pending||busy||!connected)return;pending=true;tell('');drawGroups(true);try{await run(async()=>{try{await refresh();guard();await fn();await refresh()}catch(e){if(/HTTP (401|403)/.test(e.message))throw e;tell(e.message||'Non sono riuscito. Riprova.')}})}finally{pending=false;if(own()){lastSig='';sync();drawGroups(true)}}}
-  function validGroup(){const g=universal();if(!g)throw Error('La musica in più stanze non è ancora disponibile.');if(!feature(g,524288))throw Error('La musica in più stanze deve essere abilitata una volta in Music Assistant.');return g}
-  async function prepare(g,desired){
+  function validGroup(){const g=universal();if(!g)throw Error('La musica in più stanze non è ancora disponibile.');if(!feature(g,524288))throw Error('In Music Assistant, attiva Membri dinamici nel gruppo Multiroom My Home e svuota i membri fissi.');return g}
+  function checkMembers(g,desired){
     if(!desired.length||desired.some(id=>!memberIds().includes(id)))throw Error('Un altoparlante non è disponibile.');
     // Never detach devices from unrelated groups or move another server's players.
     for(const id of desired){const t=states.get(id);if(!mediaReady(t)||info.entries[id]!==info.entries[g.entity_id])throw Error('Un altoparlante non è disponibile.');if((t.attributes?.group_members||[]).some(x=>x!==id&&x!==g.entity_id&&!musicMembers(g).includes(x)))throw Error('Un altoparlante sta già suonando altrove.')}
-    if(!musicActive(g)&&['off','standby'].includes(g.state)&&feature(g,128)){await service('turn_on',g.entity_id);g=await waitGroup(g.entity_id,t=>!['off','standby'].includes(t.state))}
+  }
+  async function prepare(g,desired){
+    checkMembers(g,desired);
     await musicSetMembers(g.entity_id,desired,service,id=>states.get(id),test=>waitGroup(g.entity_id,test));
+  }
+  function checkDynamicGroup(g,desired){
+    checkMembers(g,desired);
+    // MA 2.10.15 restores the configured static members on every new stream.
+    // Static members cannot be individually unjoined through HA without stopping the group.
+    if(!musicActive(g)&&musicMembers(g).length)throw Error('Configurazione iniziale: in Music Assistant, apri Multiroom My Home, attiva Membri dinamici e svuota i membri fissi. Poi riprova.');
+  }
+  async function joinAfterPlayback(g,desired){
+    await refresh();guard();
+    // Joining after playback begins avoids MA resetting the requested members.
+    await prepare(states.get(g.entity_id)||g,desired);
+    await waitGroup(g.entity_id,t=>musicActive(t));
   }
   function toggle(id){
     if(!id||pending||!info)return;
@@ -450,7 +505,7 @@ function audioPanel(d,s){
       const source=options().find(({t})=>musicActive(t)&&t.entity_id===ownId())?.t;
       if(source&&id===source.entity_id){void transaction(async()=>{await service('media_stop',source.entity_id);chosen=[]});return}
       if(source&&id!==source.entity_id){
-        void transaction(async()=>{const live=validGroup();if(!info.services.transfer_queue)throw Error('Scegli una playlist Spotify per ascoltare insieme.');await prepare(live,[source.entity_id,id]);guard();await api('/api/services/music_assistant/transfer_queue',{entity_id:live.entity_id,source_player:source.entity_id});await waitGroup(live.entity_id,t=>musicActive(t));chosen=null});
+        void transaction(async()=>{const live=validGroup();if(!info.services.transfer_queue)throw Error('Scegli un brano o una playlist Spotify per ascoltare insieme.');const desired=[source.entity_id,id];checkDynamicGroup(live,desired);if(info.services.get_queue){let queue;try{const response=await api('/api/services/music_assistant/get_queue?return_response',{entity_id:source.entity_id});queue=response.service_response?.[source.entity_id]||response.service_response}catch(e){if(/HTTP (401|403)/.test(e.message))throw e;throw Error('Avvia prima la musica dalla ricerca o dalle playlist di My Home, poi aggiungi gli altri altoparlanti.')}if(queue&&('items' in queue||'current_item' in queue)&&!queue.current_item&&!(queue.items>0))throw Error('Avvia prima un brano da My Home: questa riproduzione non ha una coda Music Assistant.')}guard();await musicCommand('music_assistant','transfer_queue',{entity_id:live.entity_id,source_player:source.entity_id,auto_play:true});await joinAfterPlayback(live,desired);chosen=null});
         return;
       }
       chosen=musicSelection([],selection(),id);drawGroups(true);return;
@@ -461,13 +516,13 @@ function audioPanel(d,s){
   async function command(t,action,args={}){if(!t)return;await transaction(async()=>{if(mediaReady(states.get(t.entity_id)))await service(action,t.entity_id,args)})}
   function sync(initialSync=false){if(!initialSync&&!own())return;const t=control(),physical=speaker(),attrs=t?.attributes||{},sig=JSON.stringify([audioSignature(t),attrs.media_title,attrs.media_artist,attrs.shuffle,attrs.repeat,physical?.entity_id,physical?.attributes?.volume_level,physical?.attributes?.is_volume_muted]);q('light-state').textContent=mediaDescription(t||s);if(sig!==lastSig){lastSig=sig;const hero=mediaHero(d,t),cover=musicCover(attrs.media_image_url||attrs.entity_picture);if(cover){const img=el('img');img.className='music-now-cover';img.src=cover;img.alt='Copertina';img.referrerPolicy='no-referrer';img.onerror=()=>img.replaceWith(panelFigurine(d));hero.firstChild.replaceWith(img)}head.replaceChildren(hero);const row=el('div',undefined,'media-controls');const add=(glyph,label,act,bit,cls='',args={})=>{if(feature(t,bit))row.append(mediaIcon(glyph,label,()=>command(control(),act,args),cls))};add('previous','Brano precedente','media_previous_track',16);if(t?.state==='playing')add('pause','Pausa','media_pause',1,'main-play');else add('play','Riproduci','media_play',16384,'main-play');add('next','Brano successivo','media_next_track',32);head.append(row);vol.replaceChildren();if(mediaReady(physical)){const v=mediaVolume(physical,command);if(v)vol.append(v)}}drawGroups()}
   box.audioSync=sync;
-  function play(item){if(!info)return;const x=musicSpotifyUri(item.uri);if(!x&&!item.library)return;void transaction(async()=>{const id=ownId(),g=universal();let target;let desired=selection();if(!desired.length&&id)desired=[id];if(!desired.length)throw Error('Questo altoparlante non è disponibile.');if(g&&feature(g,524288)){await prepare(g,desired);target=g}else if(desired.length===1){target=states.get(desired[0])}else throw Error('La musica in più stanze non è ancora disponibile.');if(!mediaReady(target))throw Error('Altoparlante non disponibile.');await service('play_media',target.entity_id,{media_content_id:x?musicMAUri(x):item.uri,media_content_type:item.type,enqueue:'replace'});const old=musicRead(':recent',[]),recent=Array.isArray(old)?old:[];musicWrite(':recent',[{title:item.title,uri:item.uri,type:item.type,image:musicCover(item.image),library:!!item.library},...recent.filter(v=>v.uri!==item.uri)].slice(0,20));chosen=null;musicCache.clear();if(own())void loadLibrary()})}
+  function play(item){if(!info)return;const x=musicSpotifyUri(item.uri);if(!x&&!item.library)return;void transaction(async()=>{const id=ownId(),g=universal();let target;let desired=selection();if(!desired.length&&id)desired=[id];if(!desired.length)throw Error('Questo altoparlante non è disponibile.');if(desired.length===1&&!musicActive(g)){target=states.get(desired[0])}else{target=validGroup();checkDynamicGroup(target,desired)}if(!mediaReady(target))throw Error('Altoparlante non disponibile.');await service('play_media',target.entity_id,{media_content_id:x?musicMAUri(x):item.uri,media_content_type:item.type,enqueue:'replace'});if(target.entity_id===g?.entity_id)await joinAfterPlayback(target,desired);const old=musicRead(':recent',[]),recent=Array.isArray(old)?old:[];musicWrite(':recent',[{title:item.title,uri:item.uri,type:item.type,image:musicCover(item.image),library:!!item.library},...recent.filter(v=>v.uri!==item.uri)].slice(0,20));chosen=null;musicCache.clear();if(own())void loadLibrary()})}
   const categories={playlists:['Playlist','current_user_playlists','playlist'],favorite:['Preferiti','current_user_saved_tracks','track'],recent:['Ultimi ascolti','current_user_recently_played','track']},sections={};
   items.append(el('div','♫ Cosa ascoltiamo?','music-bubble compact'));
   for(const [id,[label]] of Object.entries(categories)){const sec=el('section',undefined,'music-shelf'),heading=el('div',undefined,'music-shelf-title'),title=el('strong',label),row=el('div',undefined,'music-shelf-row'),more=btn('Vedi tutti',()=>{row.classList.toggle('expanded');more.textContent=row.classList.contains('expanded')?'Mostra meno':'Vedi tutti'},'media-quiet');title.prepend(shIcon(id));more.hidden=true;heading.append(title,more);sec.append(heading,row);items.append(sec);sections[id]={row,more}}
   function renderItems(which,list){const {row,more}=sections[which];row.replaceChildren();const unique=[...new Map(list.filter(v=>v?.title&&v?.uri).map(v=>[v.uri,v])).values()].slice(0,100);for(const item of unique){let icon=shIcon(item.type==='playlist'?'playlists':'track');const cover=musicCover(item.image);if(cover){const img=el('img');img.src=cover;img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';img.onerror=()=>img.replaceWith(shIcon(item.type==='playlist'?'playlists':'track'));icon=img}row.append(musicCard(icon,item.title,'',()=>play(item)))}more.hidden=unique.length<=4;if(!unique.length)row.append(el('p',which==='recent'?'Ancora nessun ascolto':'Nessun elemento disponibile','media-note'))}
-  function fromLibrary(x,type){const u=musicSpotifyUri(x.uri),image=x.image||x.thumbnail||x.metadata?.images?.[0]?.path;if(u)return {title:x.name,uri:u.uri,type:u.type,image};const mappings=Array.isArray(x.provider_mappings)?x.provider_mappings:[],spotify=mappings.find(m=>(m.provider_domain==='spotify'||String(m.provider_instance||'').startsWith('spotify'))&&/^[a-zA-Z0-9]+$/.test(m.item_id||''));if(spotify)return {title:x.name,uri:'spotify:'+type+':'+spotify.item_id,type,image};if(mappings.length)return null;return /^library:\/\/(?:track|playlist)\/[a-zA-Z0-9_-]+$/.test(x.uri||'')?{title:x.name,uri:x.uri,type,library:true,image}:null}
-  async function loadTab(which,seq){const [,category,type]=categories[which],{row}=sections[which];row.replaceChildren(el('p','Caricamento…','media-note'));let list=[],ok=false;const entries=[...new Set(Object.values(info?.entries||{}).filter(Boolean))],entry=info?.entries[ownId()]||(entries.length===1?entries[0]:null);const key=musicAccountKey()+':v104:'+(entry||account?.entity_id||'')+':'+which,cached=musicCache.get(key);if(cached&&Date.now()-cached.time<120000){renderItems(which,cached.list);return}
+  const fromLibrary=musicResult;
+  async function loadTab(which,seq){const [,category,type]=categories[which],{row}=sections[which];row.replaceChildren(el('p','Caricamento…','media-note'));let list=[],ok=false;const entries=[...new Set(Object.values(info?.entries||{}).filter(Boolean))],entry=info?.entries[ownId()]||(entries.length===1?entries[0]:null);const key=musicAccountKey()+':v106:'+(entry||account?.entity_id||'')+':'+which,cached=musicCache.get(key);if(cached&&Date.now()-cached.time<120000){renderItems(which,cached.list);return}
     if(account){try{const result=await musicBrowse(account.entity_id,category);list=(result?.children||[]).flatMap(x=>{const u=musicSpotifyUri(x.media_content_id);return u?[{title:x.title,uri:u.uri,type:u.type,image:x.thumbnail}]:[]});ok=true}catch{}}
     if(!list.length&&entry&&info.services.get_library&&which!=='recent'){try{const response=await api('/api/services/music_assistant/get_library?return_response',{config_entry_id:entry,media_type:type,limit:100,...(which==='favorite'?{favorite:true}:{})});const raw=response.service_response?.items||[];list=raw.map(x=>fromLibrary(x,type)).filter(Boolean);ok=true}catch{}}
     if(which==='recent'&&!list.length){const recent=musicRead(':recent',[]);list=Array.isArray(recent)?recent.filter(x=>musicSpotifyUri(x.uri)||x.library):[];ok=true}
@@ -476,7 +531,7 @@ function audioPanel(d,s){
   function loadLibrary(){const seq=++request;return Promise.all(Object.keys(categories).map(id=>loadTab(id,seq)))}
   // A single optional search field; no provider, account, or grouping configuration.
   const finder=el('div',undefined,'music-find'),input=el('input');input.placeholder='Cerca musica o incolla un link Spotify';input.setAttribute('aria-label','Cerca musica');const results=el('div',undefined,'music-shelf-row');finder.append(input,btn('Cerca',()=>void search(),'media-quiet'),results);items.insertBefore(finder,items.children[1]);
-  async function search(){const term=input.value.trim();if(!term||!info)return;const uri=musicSpotifyUri(term);if(uri){play({title:'Da Spotify',uri:uri.uri,type:uri.type});return}const entry=info.entries[ownId()]||[...new Set(Object.values(info.entries))][0];if(!entry||!info.services.search){results.replaceChildren(el('p','Scegli una playlist qui sotto.','media-note'));return}results.replaceChildren(el('p','Ricerca…','media-note'));try{const response=await api('/api/services/music_assistant/search?return_response',{config_entry_id:entry,name:term,media_type:['track','playlist','album'],limit:12});if(!own()||input.value.trim()!==term)return;const raw=response.service_response||{},list=['tracks','playlists','albums'].flatMap(k=>(raw[k]||[]).map(x=>fromLibrary(x,k==='tracks'?'track':k==='playlists'?'playlist':'album')).filter(Boolean));results.replaceChildren(...list.map(x=>musicCard(shIcon(x.type==='playlist'?'playlists':'track'),x.title,'',()=>play(x))));if(!list.length)results.append(el('p','Nessun risultato','media-note'))}catch{if(own())results.replaceChildren(el('p','Ricerca non disponibile.','media-note'))}}
+  async function search(){const term=input.value.trim();if(!term||!info)return;const uri=musicSpotifyUri(term);if(uri){play({title:'Da Spotify',uri:uri.uri,type:uri.type});return}const entry=info.entries[ownId()]||[...new Set(Object.values(info.entries))][0];if(!entry||!info.services.search){results.replaceChildren(el('p','Scegli una playlist qui sotto.','media-note'));return}results.replaceChildren(el('p','Ricerca…','media-note'));try{const response=await api('/api/services/music_assistant/search?return_response',{config_entry_id:entry,name:term,media_type:['track','playlist','album','artist'],library_only:false,limit:25});if(!own()||input.value.trim()!==term)return;const raw=response.service_response||response,list=['tracks','playlists','albums','artists'].flatMap(k=>(Array.isArray(raw[k])?raw[k]:[]).map(x=>fromLibrary(x,{tracks:'track',playlists:'playlist',albums:'album',artists:'artist'}[k])).filter(Boolean));const unique=[...new Map(list.map(x=>[x.uri,x])).values()];results.replaceChildren(...unique.map(x=>{let art=shIcon(x.type==='playlist'?'playlists':'track');const cover=musicCover(x.image);if(cover){const img=el('img');img.src=cover;img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';img.onerror=()=>img.replaceWith(shIcon('track'));art=img}return musicCard(art,x.title,x.artist||'',()=>play(x))}));if(!unique.length){const count=['tracks','playlists','albums','artists'].reduce((n,k)=>n+(Array.isArray(raw[k])?raw[k].length:0),0);results.append(el('p',count?'Nessun risultato Spotify tra i risultati ricevuti.':'Nessun risultato da Music Assistant. Verifica che Spotify sia collegato come fornitore musicale.','media-note'))}}catch{if(own())results.replaceChildren(el('p','Ricerca non disponibile.','media-note'))}}
   input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();void search()}};
   sync(true);if(!connected){tell('Ricollega Home Assistant per ascoltare.');return}
   void musicInfo().then(x=>{if(!own())return;info=x;const accounts=musicSpotifyAccounts(info),saved=musicRead(':account',null);account=accounts.find(a=>a.entity_id===saved)||(accounts.length===1?accounts[0]:null);lastSig='';sync();drawGroups(true);void loadLibrary()}).catch(()=>tell('Musica non disponibile. Riprova.'));
