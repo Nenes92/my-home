@@ -1,1 +1,31 @@
-const CACHE='my-home-v111';const ASSETS=['./','./index.html','./manifest.webmanifest','./icon.svg','./budgeting-icon.svg','./smart-home.html','./smart-home.css','./smart-home.js','./vendor/hls.min.js','./calendar.html','./my-photos.html','./my-nas.html','./nas.js','./nas.css'];self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS.map(a=>new Request(a,{cache:'reload'})))).then(()=>self.skipWaiting())));self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('my-home-')&&k!==CACHE).map(k=>caches.delete(k))))));self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==self.location.origin||!u.pathname.startsWith(new URL('./',self.location.href).pathname))return;e.respondWith(fetch(e.request,{cache:'no-cache'}).catch(()=>caches.match(e.request).then(r=>r||(e.request.mode==='navigate'?caches.match(new URL(e.request.url).pathname.endsWith('/smart-home.html')?'./smart-home.html':new URL(e.request.url).pathname.endsWith('/my-nas.html')?'./my-nas.html':new URL(e.request.url).pathname.endsWith('/my-photos.html')?'./my-photos.html':new URL(e.request.url).pathname.endsWith('/calendar.html')?'./calendar.html':'./index.html'):Response.error()))))});
+const CACHE='my-home-v112';
+const ASSETS=['./','./index.html','./manifest.webmanifest','./icon.svg','./budgeting-icon.svg','./smart-home.html','./smart-home.css','./smart-home.js','./vendor/hls.min.js','./calendar.html','./my-photos.html','./my-nas.html','./nas.js','./nas.css'];
+const root=new URL('./',self.location.href);
+const assetUrls=new Set(ASSETS.map(a=>new URL(a,root).href));
+self.addEventListener('install',e=>e.waitUntil((async()=>{
+  const cache=await caches.open(CACHE);
+  await cache.addAll(['./index.html','./smart-home.html'].map(a=>new Request(new URL(a,root),{cache:'reload'})));
+  await Promise.allSettled(ASSETS.filter(a=>a!=='./index.html'&&a!=='./smart-home.html').map(a=>cache.add(new Request(new URL(a,root),{cache:'reload'}))));
+  await self.skipWaiting();
+})()));
+self.addEventListener('activate',e=>e.waitUntil((async()=>{
+  await Promise.all((await caches.keys()).filter(k=>k.startsWith('my-home-')&&k!==CACHE).map(k=>caches.delete(k)));
+  await self.clients.claim();
+})()));
+self.addEventListener('fetch',e=>{
+  const u=new URL(e.request.url);
+  if(e.request.method!=='GET'||u.origin!==root.origin||!u.pathname.startsWith(root.pathname))return;
+  const canonical=new URL(u.pathname,u.origin).href;
+  e.respondWith((async()=>{
+    try{
+      const response=await fetch(e.request,{cache:'no-store'});
+      if(response.ok&&assetUrls.has(canonical)&&response.type==='basic'){
+        try{await (await caches.open(CACHE)).put(canonical,response.clone())}catch{}
+      }
+      return response;
+    }catch{
+      const cache=await caches.open(CACHE);
+      return await cache.match(e.request)||await cache.match(canonical)||(e.request.mode==='navigate'?await cache.match(new URL('./index.html',root).href):null)||Response.error();
+    }
+  })());
+});
