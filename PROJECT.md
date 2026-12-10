@@ -182,3 +182,8 @@ Dashboard indipendente per Emanuele, progettata come PWA statica senza backend.
 ## My Home v92 — riepiloghi persistenti
 - Dashboard: ultimi riepiloghi conservati per sessione del profilo; rilevazione all’apertura/ripresa, senza aprire manualmente i moduli. Widgets con dati precedenti e data di aggiornamento.
 - Smart Home: lettura riepilogo in iframe senza scene/comandi o modifiche all’inventario, con vault cifrato esistente; nessun nuovo token in chiaro. NAS: ultimo campione conservato anche se non raggiungibile, senza mostrare stato online falso.
+
+## My Home / Smart Home v99 — posizionamento e porte
+- Plastico: ogni modifica manuale della posizione, orientamento, altezza o dimensione registra una revisione; la sincronizzazione usa l’intero collocamento più recente e non interrompe il trascinamento. Il plastico si aggiornа anche quando cambia l’inventario, senza ricaricare la pagina. Le coordinate esistenti non vengono reinizializzate.
+- Porte scorrevoli tra Open Space e corridoio e tra Camera e Bagnetto, rappresentate in 2D e 3D; passaggio libero verso la cabina armadio. Geometria delle stanze invariata.
+- Telecamere ONVIF: mantenuto il pannello diretta WebRTC/HLS, audio su richiesta e anteprima esplicitamente non live quando la diretta non è disponibile. Verifica sui dispositivi reali ancora necessaria.
