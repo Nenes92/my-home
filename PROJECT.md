@@ -229,3 +229,7 @@ Dashboard indipendente per Emanuele, progettata come PWA statica senza backend.
 - Riproduzione Spotify tramite azione dedicata Music Assistant, identificativo Spotify e fallback URI quando il servizio segnala nessun elemento; verifica dello stato prima di registrare gli ascolti. Errori visibili vicino ai controlli.
 - Plastico compatto in verticale, dispositivi della stanza selezionata sempre visibili; occlusione normale nella panoramica.
 - Test reali audio da verificare sul server domestico.
+
+## My Home / Smart Home v109 — identificativi Spotify
+- Conserva gli identificativi originali restituiti da Music Assistant e gli ID delle mappature del provider Spotify; prova gli URI nativi prima del link pubblico. Riconosce il rifiuto `The requested media item could not be found`, applicando fallback limitati solo per errori di risoluzione e non per timeout, autenticazione o errore del lettore. Nessuna modifica al plastico, inventario, gruppo o altri moduli.
+- Test simulati degli identificativi e dei rifiuti; riproduzione sul server domestico da verificare. Ricerca e autorizzazione alla riproduzione Spotify possono essere separate.
