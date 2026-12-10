@@ -222,3 +222,10 @@ Dashboard indipendente per Emanuele, progettata come PWA statica senza backend.
 ## My Home / Smart Home v107 — multiroom da riproduzione già in corso
 - Il popup rileva anche una riproduzione iniziata al di fuori della propria interfaccia. Un tocco aggiunge o rimuove un singolo altoparlante, senza richieste di avvio manuale; il gruppo dedicato mantiene la coda. Se la sorgente non ha una coda Music Assistant, si recupera il brano Spotify per URI o corrispondenza titolo/artista, prima di toccare il gruppo; si recupera la posizione solo quando disponibile. Le code di radio esterne non sono trasferibili come code Spotify. L'ultimo tocco arresta il gruppo e rimuove i membri dinamici residui. Nessun cambiamento grafico o alle altre sezioni.
 - 14 verifiche simulate (URI, corrispondenza, posizione, aggiunta/rimozione e ultimo membro), sintassi dei 5 script. Verificata sul server la configurazione del gruppo (membri fissi vuoti e dinamici abilitati); test audio su dispositivi fisici da confermare.
+
+
+## My Home / Smart Home v108 — audio e plastico mobile
+- Rilevamento indipendente delle entità native e Music Assistant, priorità allo stato realmente in ascolto e associazione automatica dei lettori fisici senza duplicare figurine.
+- Riproduzione Spotify tramite azione dedicata Music Assistant, identificativo Spotify e fallback URI quando il servizio segnala nessun elemento; verifica dello stato prima di registrare gli ascolti. Errori visibili vicino ai controlli.
+- Plastico compatto in verticale, dispositivi della stanza selezionata sempre visibili; occlusione normale nella panoramica.
+- Test reali audio da verificare sul server domestico.
