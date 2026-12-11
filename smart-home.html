@@ -218,7 +218,7 @@ body{background:radial-gradient(ellipse at 35% 0,#28364f 0,#151d2b 45%,#10141e 8
   .music-simple .group-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
 }
 
-@media(orientation:portrait) and (max-width:760px){#map-stage{height:clamp(290px,calc(76vw + 16px),460px)}}.music-command-note:empty{display:none}.music-command-note{margin:0;overflow-wrap:anywhere}</style><style>.music-seek{width:100%;margin:2px 0 5px;min-width:0}.music-seek[hidden]{display:none!important}.music-seek input[type=range]{width:100%;margin:0;accent-color:#e2c987;cursor:pointer;min-height:28px}.music-seek-times{display:flex;justify-content:space-between;font-size:11px;color:#aab8ca;font-variant-numeric:tabular-nums}.music-seek input:disabled{opacity:.55;cursor:default}</style></head><body class="map-mode"><main><header><a class="back" href="./" aria-label="Torna a My Home" title="Torna a My Home">←</a><p class="eyebrow">IL MIO PICCOLO MONDO</p><h1>La mia casa <span>💡</span></h1><p>Una piccola casa, piena di vita.</p></header><aside class="notice"><strong>Configurazione iniziale</strong><p>Tocca una luce per accenderla o spegnerla. Tieni premuto per i dettagli. Usa Organizza per spostare le figurine.</p></aside><div class="toolbar"><button id="layout-mode" aria-pressed="false">✎ Organizza</button><button id="new-room">＋ Stanza</button><button id="new-device" class="primary">＋ Dispositivo</button></div><div class="view-switch"><button id="map-view" aria-pressed="true">⌂ Plastico</button></div><section id="house-map" aria-label="Plastico interattivo"><div class="map-top"><div><span class="map-kicker">SMART HOME / LIVE</span><h2>Casa in miniatura</h2><p id="map-status">Tocca i dispositivi per controllarli</p></div><div class="map-tools"><button id="map-2d" aria-pressed="false">2D</button><button id="map-tilt" aria-pressed="true">3D</button></div><div class="map-tools"><button id="map-furniture-toggle" aria-pressed="false">✎ Arredamento</button><button type="button" id="map-undo" disabled aria-label="Annulla ultimo spostamento">↶ Annulla</button><span id="map-undo-status" role="status" aria-live="polite"></span></div></div><div id="map-focus" class="map-room-nav" role="group" aria-label="Inquadra stanza"><button type="button" data-map-room="" aria-pressed="true">Tutta la casa</button><button type="button" data-map-room="living" aria-pressed="false">Open Space</button><button type="button" data-map-room="kitchen" aria-pressed="false">Cucina</button><button type="button" data-map-room="terrace" aria-pressed="false">Terrazzo</button><button type="button" data-map-room="hall" aria-pressed="false">Disimpegno</button><button type="button" data-map-room="study" aria-pressed="false">Studio</button><button type="button" data-map-room="bath" aria-pressed="false">Bagno</button><button type="button" data-map-room="ensuite" aria-pressed="false">Bagnetto</button><button type="button" data-map-room="bed" aria-pressed="false">Camera</button><button type="button" data-map-room="balcony" aria-pressed="false">Terrazzino</button></div><div id="map-furniture-editor" hidden><label for="map-furniture-select">Mobile da modificare</label><select id="map-furniture-select"></select><div class="furniture-actions"><button id="map-furniture-rotate-left">↺ Ruota 90°</button><button id="map-furniture-rotate">↻ Ruota 90°</button><button id="map-furniture-hide">Nascondi</button><button id="map-furniture-reset">Ripristina mobile</button><button id="map-furniture-done" class="primary">Fine</button></div><div class="furniture-actions" aria-label="Sposta con precisione"><button data-furniture-step="-5,0" aria-label="Sposta a sinistra">←</button><button data-furniture-step="0,-5" aria-label="Sposta in alto">↑</button><button data-furniture-step="0,5" aria-label="Sposta in basso">↓</button><button data-furniture-step="5,0" aria-label="Sposta a destra">→</button></div><p id="map-furniture-status" role="status">Tocca un mobile per selezionarlo, poi trascinalo. Su tutto il resto puoi navigare liberamente.</p></div><div id="map-stage"><canvas id="map-webgl" aria-hidden="true" hidden></canvas><svg id="map-svg" viewBox="0 0 1000 760" xmlns="http://www.w3.org/2000/svg" aria-label="Planimetria illustrata"><defs><pattern id="wood-floor" width="180" height="57" patternUnits="userSpaceOnUse"><rect width="180" height="57" fill="#79634e"/><path d="M0 19H180V38H0" fill="#5f5149"/><path d="M0 38H180V57H0" fill="#716258"/><path d="M0 0H180M0 19H180M0 38H180M0 57H180M33 0V19M112 19V38M72 38V57M162 38V57" stroke="#483326" stroke-opacity=".65" stroke-width=".9"/><path d="M5 6Q39 3 79 7T171 6M8 12Q60 16 104 11T175 13M8 26Q48 23 89 28T168 25M3 45Q41 49 81 44T173 46M15 52H65M90 34H151" fill="none" stroke="#b18a68" stroke-opacity=".23" stroke-width=".7"/></pattern><pattern id="tile-floor" width="23" height="23" patternUnits="userSpaceOnUse"><rect width="23" height="23" fill="#98b7b5"/><path d="M0 0H23V23" fill="none" stroke="#80958d" stroke-opacity=".6"/></pattern><pattern id="patio-floor" width="34" height="34" patternUnits="userSpaceOnUse"><rect width="34" height="34" fill="#c7c8bf"/><path d="M0 0H34V34" fill="none" stroke="#929c95" stroke-opacity=".65"/></pattern><pattern id="dark-tile-floor" width="24" height="24" patternUnits="userSpaceOnUse"><rect width="24" height="24" fill="#505556"/><path d="M0 0H24V24" fill="none" stroke="#777e80" stroke-opacity=".7"/></pattern><pattern id="grass-floor" width="21" height="21" patternUnits="userSpaceOnUse"><rect width="21" height="21" fill="#64835a"/><path d="M4 17l3-5 2 5m7-11 2-3" fill="none" stroke="#9ab477" stroke-width="1.5" opacity=".6"/></pattern><filter id="map-shadow"><feDropShadow dx="0" dy="13" stdDeviation="12" flood-color="#071611" flood-opacity=".65"/></filter><radialGradient id="room-glow"><stop stop-color="#fff8ae" stop-opacity=".8"/><stop offset="1" stop-color="#fff8ae" stop-opacity="0"/></radialGradient></defs><g id="map-world"><g id="map-floor-art"></g><g id="map-relief"></g><g id="map-target" pointer-events="none"></g><g id="map-lights" pointer-events="none"></g><g id="map-anchors" pointer-events="none"></g><g id="map-markers"></g><g id="map-furniture-layer"></g></g></svg><div class="map-hint">Trascina · due dita: ruota, inclina e zooma insieme · doppio tocco sul vuoto: panoramica</div></div><div id="map-position" hidden><strong id="map-position-name"></strong><label>Altezza <output id="map-height-value"></output><input id="map-height" type="range" min="0" max="270" step="5"></label><div class="furniture-actions"><button id="map-rotate-left" type="button">↺ Ruota 90°</button><button id="map-rotate-right" type="button">↻ Ruota 90°</button></div><label>Orientamento <output id="map-angle-value"></output><input id="map-angle" type="range" min="0" max="359" step="1"></label><label>Dimensione <output id="map-size-value"></output><input id="map-size" type="range" min="50" max="180" step="5" value="100"></label><label><input id="map-snap" type="checkbox" checked> Calamita pareti</label><label><input id="map-furniture-snap" type="checkbox" checked> Calamita mobili</label><label id="map-surface-label">Appoggia su <select id="map-surface"><option value="">Scegli un mobile…</option></select></label></div><div id="map-extra"></div><div class="map-bottom"><span>● Accesa</span><span>○ Spenta</span><span>◌ Offline</span><button id="map-all-off">Spegni tutte</button></div></section><section class="live-deck" aria-label="Casa in diretta"><div class="live-strip"><button type="button" class="live-stat sh-stat-button" data-live-kind="lights"><b id="live-lights">—</b><small>Luci accese</small></button><button type="button" class="live-stat sh-stat-button" data-live-kind="audio"><b id="live-audio">—</b><small>Audio attivi</small></button><button type="button" class="live-stat sh-stat-button" data-live-kind="robot"><b id="live-robot">—</b><small>Robot attivi</small></button><button type="button" class="live-stat sh-stat-button" data-live-kind="offline"><b id="live-offline">—</b><small>Offline</small></button></div><h3>I miei scenari</h3><div class="scene-row" id="scene-row"><button data-scene="cinema"><span>🎬</span>Cinema</button><button data-scene="relax"><span>🌙</span>Relax</button><button data-scene="night"><span>💤</span>Buonanotte</button><button data-scene="away"><span>🚪</span>Esco</button><button data-scene="home"><span>🏡</span>Rientro</button></div><p class="live-note" id="scene-note" role="status">Scegli uno scenario e conferma le luci da controllare.</p><h3>Casa e dispositivi</h3><div class="live-security"><button type="button" class="sh-center-button" id="live-cameras"><span class="sh-center-art"></span><strong>Telecamere</strong><small id="live-cameras-count">—</small></button><button type="button" class="sh-center-button" id="live-music"><span class="sh-center-art"></span><strong>Musica</strong><small id="live-music-count">—</small></button></div><div class="live-strip" id="environment-strip"><div class="live-stat"><b id="live-weather">—</b><small>Meteo</small></div><div class="live-stat"><b id="live-temp">—</b><small>Temperatura interna</small></div><div class="live-stat"><b id="live-presence">—</b><small>Presenza</small></div><button type="button" class="live-stat sh-stat-button" data-live-kind="unlinked"><b id="live-unlinked">—</b><small>Da collegare</small></button></div><p class="live-note" id="live-connection">In attesa di Home Assistant</p></section><dialog id="scene-dialog"><div class="dialog-top"><h2 id="scene-title"></h2><button id="scene-close" type="button">✕</button></div><p id="scene-desc"></p><div class="scene-list" id="scene-lights"></div><div class="scene-actions"><button id="scene-cancel">Annulla</button><button class="primary" id="scene-apply">Attiva scenario</button></div></dialog><dialog id="live-device-dialog"><div class="dialog-top"><h2 id="live-device-title"></h2><button id="live-device-close">✕</button></div><div id="live-device-list"></div></dialog><nav id="rooms" aria-label="Filtra per stanza"></nav><section id="inventory" aria-live="polite"></section><details class="cloud-mini"><summary>⚙ Impostazioni e collegamenti</summary><details class="cloud-mini" id="ha-test"><summary>🏠 Home Assistant · collegamento dispositivi</summary><p>Connessione privata tramite Tailscale. Il token può essere salvato cifrato su Firebase con una frase segreta separata. Non condividere la frase: il browser può ricordare la chiave su questo dispositivo.</p><label>Indirizzo Home Assistant<input id="ha-url" type="url" autocomplete="off" spellcheck="false" placeholder="https://nome-mac.rete.ts.net"></label><label>Token di accesso a lungo termine<input id="ha-token" type="password" autocomplete="off" spellcheck="false"></label><button id="ha-connect" type="button">Collega Home Assistant</button> <button id="ha-disconnect" type="button">Disconnetti</button><label>Frase segreta del collegamento (almeno 10 caratteri)<input id="ha-pass" type="password" autocomplete="off"></label><label><input id="ha-remember" type="checkbox"> Ricorda la chiave su questo dispositivo</label><button id="ha-save" type="button">Salva collegamento cifrato</button> <button id="ha-restore" type="button">Ripristina collegamento</button> <button id="ha-forget" type="button">Dimentica chiave locale</button><p id="ha-vault-status" role="status"></p><p id="ha-status" role="status">Non collegato</p><fieldset id="ha-controls" disabled><label>Figurina da collegare<select id="ha-device"></select></label><label>Dispositivo reale<select id="ha-entity"></select></label><button id="ha-bind" type="button">Salva associazione</button> <button id="ha-import" type="button">Aggiungi luce o telecamera all’inventario</button> <button id="ha-refresh" type="button">Aggiorna stati</button><button id="ha-all-off" type="button">Spegni tutte le luci collegate</button></fieldset></details><details class="cloud-mini" id="st-test"><summary>💡 SmartThings · prova Luce Studio</summary><p>Test temporaneo: token valido 24 ore, mantenuto solo in memoria. Nessun elettrodomestico sarà comandato.</p><label>Token SmartThings<input id="st-token" type="password" autocomplete="off" spellcheck="false"></label><button id="st-connect" type="button">Collega Luce Studio</button> <button id="st-disconnect" type="button">Disconnetti</button><p id="st-status" role="status">Non collegata</p><fieldset id="st-controls" disabled><button id="st-on" type="button">Accendi</button> <button id="st-off" type="button">Spegni</button><label>Luminosità (%)<input id="st-level" type="number" min="1" max="100" value="50"></label><button id="st-set-level" type="button">Imposta luminosità</button><label>Colore<input id="st-color" type="color" value="#ff9900"></label><button id="st-set-color" type="button">Imposta colore</button> <button id="st-refresh" type="button">Leggi stato</button></fieldset></details><details class="cloud-mini"><summary>☁️ Sincronizzazione e sicurezza</summary><p id="smart-cloud-state" role="status">Connessione in corso…</p><p id="smart-backup-size"></p><button id="smart-connect" type="button">Accedi con Google</button> <button id="smart-export" type="button">Scarica backup</button></details></details><footer>Google Home resta indipendente.<small class="build-version">Smart Home · versione 117 · <button id="check-build" type="button" style="font-size:11px;padding:3px 7px;margin-left:6px">Aggiorna pagina</button></small></footer></main><dialog id="editor"><form id="edit-form"><div class="dialog-top"><h2 id="dialog-title"></h2><button type="button" id="close" aria-label="Chiudi">✕</button></div><div id="fields"></div><div class="actions"><button type="button" id="remove" class="danger" hidden>Elimina</button><button type="submit" class="primary">Salva</button></div></form></dialog><script>'use strict';
+@media(orientation:portrait) and (max-width:760px){#map-stage{height:clamp(290px,calc(76vw + 16px),460px)}}.music-command-note:empty{display:none}.music-command-note{margin:0;overflow-wrap:anywhere}</style><style>.music-seek{width:100%;margin:2px 0 5px;min-width:0}.music-seek[hidden]{display:none!important}.music-seek input[type=range]{width:100%;margin:0;accent-color:#e2c987;cursor:pointer;min-height:28px}.music-seek-times{display:flex;justify-content:space-between;font-size:11px;color:#aab8ca;font-variant-numeric:tabular-nums}.music-seek input:disabled{opacity:.55;cursor:default}</style></head><body class="map-mode"><main><header><a class="back" href="./" aria-label="Torna a My Home" title="Torna a My Home">←</a><p class="eyebrow">IL MIO PICCOLO MONDO</p><h1>La mia casa <span>💡</span></h1><p>Una piccola casa, piena di vita.</p></header><aside class="notice"><strong>Configurazione iniziale</strong><p>Tocca una luce per accenderla o spegnerla. Tieni premuto per i dettagli. Usa Organizza per spostare le figurine.</p></aside><div class="toolbar"><button id="layout-mode" aria-pressed="false">✎ Organizza</button><button id="new-room">＋ Stanza</button><button id="new-device" class="primary">＋ Dispositivo</button></div><div class="view-switch"><button id="map-view" aria-pressed="true">⌂ Plastico</button></div><section id="house-map" aria-label="Plastico interattivo"><div class="map-top"><div><span class="map-kicker">SMART HOME / LIVE</span><h2>Casa in miniatura</h2><p id="map-status">Tocca i dispositivi per controllarli</p></div><div class="map-tools"><button id="map-2d" aria-pressed="false">2D</button><button id="map-tilt" aria-pressed="true">3D</button></div><div class="map-tools"><button id="map-furniture-toggle" aria-pressed="false">✎ Arredamento</button><button type="button" id="map-undo" disabled aria-label="Annulla ultimo spostamento">↶ Annulla</button><span id="map-undo-status" role="status" aria-live="polite"></span></div></div><div id="map-focus" class="map-room-nav" role="group" aria-label="Inquadra stanza"><button type="button" data-map-room="" aria-pressed="true">Tutta la casa</button><button type="button" data-map-room="living" aria-pressed="false">Open Space</button><button type="button" data-map-room="kitchen" aria-pressed="false">Cucina</button><button type="button" data-map-room="terrace" aria-pressed="false">Terrazzo</button><button type="button" data-map-room="hall" aria-pressed="false">Disimpegno</button><button type="button" data-map-room="study" aria-pressed="false">Studio</button><button type="button" data-map-room="bath" aria-pressed="false">Bagno</button><button type="button" data-map-room="ensuite" aria-pressed="false">Bagnetto</button><button type="button" data-map-room="bed" aria-pressed="false">Camera</button><button type="button" data-map-room="balcony" aria-pressed="false">Terrazzino</button></div><div id="map-furniture-editor" hidden><label for="map-furniture-select">Mobile da modificare</label><select id="map-furniture-select"></select><div class="furniture-actions"><button id="map-furniture-rotate-left">↺ Ruota 90°</button><button id="map-furniture-rotate">↻ Ruota 90°</button><button id="map-furniture-hide">Nascondi</button><button id="map-furniture-reset">Ripristina mobile</button><button id="map-furniture-done" class="primary">Fine</button></div><div class="furniture-actions" aria-label="Sposta con precisione"><button data-furniture-step="-5,0" aria-label="Sposta a sinistra">←</button><button data-furniture-step="0,-5" aria-label="Sposta in alto">↑</button><button data-furniture-step="0,5" aria-label="Sposta in basso">↓</button><button data-furniture-step="5,0" aria-label="Sposta a destra">→</button></div><p id="map-furniture-status" role="status">Tocca un mobile per selezionarlo, poi trascinalo. Su tutto il resto puoi navigare liberamente.</p></div><div id="map-stage"><canvas id="map-webgl" aria-hidden="true" hidden></canvas><svg id="map-svg" viewBox="0 0 1000 760" xmlns="http://www.w3.org/2000/svg" aria-label="Planimetria illustrata"><defs><pattern id="wood-floor" width="180" height="57" patternUnits="userSpaceOnUse"><rect width="180" height="57" fill="#79634e"/><path d="M0 19H180V38H0" fill="#5f5149"/><path d="M0 38H180V57H0" fill="#716258"/><path d="M0 0H180M0 19H180M0 38H180M0 57H180M33 0V19M112 19V38M72 38V57M162 38V57" stroke="#483326" stroke-opacity=".65" stroke-width=".9"/><path d="M5 6Q39 3 79 7T171 6M8 12Q60 16 104 11T175 13M8 26Q48 23 89 28T168 25M3 45Q41 49 81 44T173 46M15 52H65M90 34H151" fill="none" stroke="#b18a68" stroke-opacity=".23" stroke-width=".7"/></pattern><pattern id="tile-floor" width="23" height="23" patternUnits="userSpaceOnUse"><rect width="23" height="23" fill="#98b7b5"/><path d="M0 0H23V23" fill="none" stroke="#80958d" stroke-opacity=".6"/></pattern><pattern id="patio-floor" width="34" height="34" patternUnits="userSpaceOnUse"><rect width="34" height="34" fill="#c7c8bf"/><path d="M0 0H34V34" fill="none" stroke="#929c95" stroke-opacity=".65"/></pattern><pattern id="dark-tile-floor" width="24" height="24" patternUnits="userSpaceOnUse"><rect width="24" height="24" fill="#505556"/><path d="M0 0H24V24" fill="none" stroke="#777e80" stroke-opacity=".7"/></pattern><pattern id="grass-floor" width="21" height="21" patternUnits="userSpaceOnUse"><rect width="21" height="21" fill="#64835a"/><path d="M4 17l3-5 2 5m7-11 2-3" fill="none" stroke="#9ab477" stroke-width="1.5" opacity=".6"/></pattern><filter id="map-shadow"><feDropShadow dx="0" dy="13" stdDeviation="12" flood-color="#071611" flood-opacity=".65"/></filter><radialGradient id="room-glow"><stop stop-color="#fff8ae" stop-opacity=".8"/><stop offset="1" stop-color="#fff8ae" stop-opacity="0"/></radialGradient></defs><g id="map-world"><g id="map-floor-art"></g><g id="map-relief"></g><g id="map-target" pointer-events="none"></g><g id="map-lights" pointer-events="none"></g><g id="map-anchors" pointer-events="none"></g><g id="map-markers"></g><g id="map-furniture-layer"></g></g></svg><div class="map-hint">Trascina · due dita: ruota, inclina e zooma insieme · doppio tocco sul vuoto: panoramica</div></div><div id="map-position" hidden><strong id="map-position-name"></strong><label>Altezza <output id="map-height-value"></output><input id="map-height" type="range" min="0" max="270" step="5"></label><div class="furniture-actions"><button id="map-rotate-left" type="button">↺ Ruota 90°</button><button id="map-rotate-right" type="button">↻ Ruota 90°</button></div><label>Orientamento <output id="map-angle-value"></output><input id="map-angle" type="range" min="0" max="359" step="1"></label><label>Dimensione <output id="map-size-value"></output><input id="map-size" type="range" min="50" max="180" step="5" value="100"></label><label><input id="map-snap" type="checkbox" checked> Calamita pareti</label><label><input id="map-furniture-snap" type="checkbox" checked> Calamita mobili</label><label id="map-surface-label">Appoggia su <select id="map-surface"><option value="">Scegli un mobile…</option></select></label></div><div id="map-extra"></div><div class="map-bottom"><span>● Accesa</span><span>○ Spenta</span><span>◌ Offline</span><button id="map-all-off">Spegni tutte</button></div></section><section class="live-deck" aria-label="Casa in diretta"><div class="live-strip"><button type="button" class="live-stat sh-stat-button" data-live-kind="lights"><b id="live-lights">—</b><small>Luci accese</small></button><button type="button" class="live-stat sh-stat-button" data-live-kind="audio"><b id="live-audio">—</b><small>Audio attivi</small></button><button type="button" class="live-stat sh-stat-button" data-live-kind="robot"><b id="live-robot">—</b><small>Robot attivi</small></button><button type="button" class="live-stat sh-stat-button" data-live-kind="offline"><b id="live-offline">—</b><small>Offline</small></button></div><h3>I miei scenari</h3><div class="scene-row" id="scene-row"><button data-scene="cinema"><span>🎬</span>Cinema</button><button data-scene="relax"><span>🌙</span>Relax</button><button data-scene="night"><span>💤</span>Buonanotte</button><button data-scene="away"><span>🚪</span>Esco</button><button data-scene="home"><span>🏡</span>Rientro</button></div><p class="live-note" id="scene-note" role="status">Scegli uno scenario e conferma le luci da controllare.</p><h3>Casa e dispositivi</h3><div class="live-security"><button type="button" class="sh-center-button" id="live-cameras"><span class="sh-center-art"></span><strong>Telecamere</strong><small id="live-cameras-count">—</small></button><button type="button" class="sh-center-button" id="live-music"><span class="sh-center-art"></span><strong>Musica</strong><small id="live-music-count">—</small></button></div><div class="live-strip" id="environment-strip"><div class="live-stat"><b id="live-weather">—</b><small>Meteo</small></div><div class="live-stat"><b id="live-temp">—</b><small>Temperatura interna</small></div><div class="live-stat"><b id="live-presence">—</b><small>Presenza</small></div><button type="button" class="live-stat sh-stat-button" data-live-kind="unlinked"><b id="live-unlinked">—</b><small>Da collegare</small></button></div><p class="live-note" id="live-connection">In attesa di Home Assistant</p></section><dialog id="scene-dialog"><div class="dialog-top"><h2 id="scene-title"></h2><button id="scene-close" type="button">✕</button></div><p id="scene-desc"></p><div class="scene-list" id="scene-lights"></div><div class="scene-actions"><button id="scene-cancel">Annulla</button><button class="primary" id="scene-apply">Attiva scenario</button></div></dialog><dialog id="live-device-dialog"><div class="dialog-top"><h2 id="live-device-title"></h2><button id="live-device-close">✕</button></div><div id="live-device-list"></div></dialog><nav id="rooms" aria-label="Filtra per stanza"></nav><section id="inventory" aria-live="polite"></section><details class="cloud-mini"><summary>⚙ Impostazioni e collegamenti</summary><details class="cloud-mini" id="ha-test"><summary>🏠 Home Assistant · collegamento dispositivi</summary><p>Connessione privata tramite Tailscale. Il token può essere salvato cifrato su Firebase con una frase segreta separata. Non condividere la frase: il browser può ricordare la chiave su questo dispositivo.</p><label>Indirizzo Home Assistant<input id="ha-url" type="url" autocomplete="off" spellcheck="false" placeholder="https://nome-mac.rete.ts.net"></label><label>Token di accesso a lungo termine<input id="ha-token" type="password" autocomplete="off" spellcheck="false"></label><button id="ha-connect" type="button">Collega Home Assistant</button> <button id="ha-disconnect" type="button">Disconnetti</button><label>Frase segreta del collegamento (almeno 10 caratteri)<input id="ha-pass" type="password" autocomplete="off"></label><label><input id="ha-remember" type="checkbox"> Ricorda la chiave su questo dispositivo</label><button id="ha-save" type="button">Salva collegamento cifrato</button> <button id="ha-restore" type="button">Ripristina collegamento</button> <button id="ha-forget" type="button">Dimentica chiave locale</button><p id="ha-vault-status" role="status"></p><p id="ha-status" role="status">Non collegato</p><fieldset id="ha-controls" disabled><label>Figurina da collegare<select id="ha-device"></select></label><label>Dispositivo reale<select id="ha-entity"></select></label><button id="ha-bind" type="button">Salva associazione</button> <button id="ha-import" type="button">Aggiungi luce o telecamera all’inventario</button> <button id="ha-refresh" type="button">Aggiorna stati</button><button id="ha-all-off" type="button">Spegni tutte le luci collegate</button></fieldset></details><details class="cloud-mini" id="st-test"><summary>💡 SmartThings · prova Luce Studio</summary><p>Test temporaneo: token valido 24 ore, mantenuto solo in memoria. Nessun elettrodomestico sarà comandato.</p><label>Token SmartThings<input id="st-token" type="password" autocomplete="off" spellcheck="false"></label><button id="st-connect" type="button">Collega Luce Studio</button> <button id="st-disconnect" type="button">Disconnetti</button><p id="st-status" role="status">Non collegata</p><fieldset id="st-controls" disabled><button id="st-on" type="button">Accendi</button> <button id="st-off" type="button">Spegni</button><label>Luminosità (%)<input id="st-level" type="number" min="1" max="100" value="50"></label><button id="st-set-level" type="button">Imposta luminosità</button><label>Colore<input id="st-color" type="color" value="#ff9900"></label><button id="st-set-color" type="button">Imposta colore</button> <button id="st-refresh" type="button">Leggi stato</button></fieldset></details><details class="cloud-mini"><summary>☁️ Sincronizzazione e sicurezza</summary><p id="smart-cloud-state" role="status">Connessione in corso…</p><p id="smart-backup-size"></p><button id="smart-connect" type="button">Accedi con Google</button> <button id="smart-export" type="button">Scarica backup</button></details></details><footer>Google Home resta indipendente.<small class="build-version">Smart Home · versione 118 · <button id="check-build" type="button" style="font-size:11px;padding:3px 7px;margin-left:6px">Aggiorna pagina</button></small></footer></main><dialog id="editor"><form id="edit-form"><div class="dialog-top"><h2 id="dialog-title"></h2><button type="button" id="close" aria-label="Chiudi">✕</button></div><div id="fields"></div><div class="actions"><button type="button" id="remove" class="danger" hidden>Elimina</button><button type="submit" class="primary">Salva</button></div></form></dialog><script>'use strict';
 const summaryOnly=new URLSearchParams(location.search).get('myhome-summary')==='1'&&parent!==window;const KEY='my-home-smart-inventory-v1', $=id=>document.getElementById(id), types={light:'💡',plug:'🔌',speaker:'🔊',tv:'📺',soundbar:'🎶',robot:'🤖',camera:'📹',other:'🏠'}, labels={light:'Luce',plug:'Presa',speaker:'Speaker',tv:'TV',soundbar:'Soundbar',robot:'Robot',camera:'Telecamera',other:'Altro'}, seed={rooms:['Camera','Bagnetto','Open Space','Studio','Terrazzo','Corridoio'].map((name,i)=>({id:'r'+i,name})),devices:[['Luce camera','light','r0','Meross / Antela'],['Luce corridoio','light','r5','Meross / Antela'],['Home Mini camera','speaker','r0','Google'],['Bagnetto','light','r1','Meross / Antela'],['Nest Hub','speaker','r2','Google'],['TV','tv','r2','LG OLED C4'],['Soundbar','soundbar','r2','LG S9'],['RoboJack','robot','r2','Roborock S7'],['Sonos Roam','speaker','r3','Sonos'],['Luce studio','light','r3','Meross / Antela'],['Luce terrazzo','light','r4','Meross / Antela'],['Nest Mini terrazzo','speaker','r4','Google']].map(([name,type,room,brand],i)=>({id:'d'+i,name,type,room,brand}))};
 let storageKey=KEY;let data;try{data=JSON.parse(localStorage.getItem(storageKey))}catch{}if(!data||!Array.isArray(data.rooms)||!Array.isArray(data.devices))data=structuredClone(seed);
 for(const d of data.devices){if(d.id==='d7'&&d.brand==='Roborock S7 Max (da confermare)'){d.brand='Roborock S7';if(d.name==='Robot aspirapolvere')d.name='RoboJack';try{localStorage.setItem(storageKey,JSON.stringify(data))}catch{}}}
@@ -388,28 +388,9 @@ function mediaVolume(s,command=mediaCommand){if(!feature(s,4)&&!feature(s,8)&&!f
 function mediaSources(s,command=mediaCommand,filter=()=>true){const sec=mediaSection('Ingressi e sorgenti');const list=s?.attributes?.source_list;if(!feature(s,2048)||!Array.isArray(list)||!list.length)return null;const select=el('select');select.setAttribute('aria-label','Sorgente');select.add(new Option('Scegli ingresso o app…',''));for(const source of list.filter(filter))select.add(new Option(source,source));select.value=s.attributes.source||'';select.onchange=()=>{if(select.value)command(s,'select_source',{source:select.value})};sec.append(select);return sec}
 
 let musicDiscovery=null,musicResolved=null;
-const musicCache=new Map();
 const musicName=s=>s?.attributes?.friendly_name||s?.entity_id||'';
 const musicAccountKey=()=>storageKey+':music:'+base;
 const musicRead=(suffix,fallback)=>{try{return JSON.parse(localStorage.getItem(musicAccountKey()+suffix)||'null')??fallback}catch{return fallback}};
-const musicWrite=(suffix,value)=>{try{localStorage.setItem(musicAccountKey()+suffix,JSON.stringify(value))}catch{}};
-const musicSpotifyUri=v=>{const m=String(v||'').match(/^(?:spotify:(track|playlist|album|artist):|spotify(?:[_-][a-zA-Z0-9_-]+)?:\/\/(track|playlist|album|artist)\/|https:\/\/open\.spotify\.com\/(track|playlist|album|artist)\/)([a-zA-Z0-9]+)(?:\?[^#]*)?$/);return m?{type:m[1]||m[2]||m[3],id:m[4],uri:'spotify:'+ (m[1]||m[2]||m[3])+':'+m[4]}:null};
-// Preserve the identifier returned by Music Assistant, including library and instance IDs.
-const musicLibraryUri=v=>/^library:\/\/(?:track|playlist|album|artist)\/[a-zA-Z0-9_-]+$/.test(String(v||''));
-function musicArtist(a){return (Array.isArray(a)?a:[a]).map(v=>typeof v==='string'?v:v?.name||v?.title||'').filter(Boolean).join(', ')}
-function musicResult(x,type){
-  if(!x||!x.name)return null;
-  const image=x.image||x.thumbnail||x.metadata?.images?.[0]?.path,artist=musicArtist(x.artists||x.artist||x.media_artist);
-  const mappings=Array.isArray(x.provider_mappings)?x.provider_mappings:[],spotify=mappings.find(m=>(m.provider_domain==='spotify'||/^spotify(?:[_-]|$)/.test(String(m.provider_instance||'')))&&/^[a-zA-Z0-9]+$/.test(m.item_id||'')&&m.available!==false);
-  const source=musicSpotifyUri(x.uri),mapped=spotify?musicSpotifyUri('spotify:'+type+':'+spotify.item_id):null;
-  const u=source||mapped,originalUri=(source||musicLibraryUri(x.uri))?x.uri:undefined;
-  if(u){
-    const maUri=spotify&&/^spotify(?:[_-][a-zA-Z0-9_-]+)?$/.test(spotify.provider_instance||'')?spotify.provider_instance+'://'+type+'/'+spotify.item_id:undefined;
-    return {title:x.name,...u,originalUri,maUri,image,artist};
-  }
-  if(mappings.length)return null;
-  return musicLibraryUri(x.uri)?{title:x.name,uri:x.uri,type,library:true,image,artist}:null;
-}
 function musicCommand(domain,action,body){
   const current=epoch,host=base,secret=token;
   return new Promise((resolve,reject)=>{
@@ -423,11 +404,11 @@ function musicCommand(domain,action,body){
         let m;try{m=JSON.parse(e.data)}catch{return}
         if(m.type==='auth_required')ws.send(JSON.stringify({type:'auth',access_token:secret}));
         else if(m.type==='auth_invalid')finish(Error('HTTP 401'));
-        else if(m.type==='auth_ok')ws.send(JSON.stringify(domain==='music_assistant'&&action==='play_media'?{id:1,type:'call_service',domain,service:action,target:{entity_id:body.entity_id},service_data:Object.fromEntries(Object.entries(body).filter(([k])=>k!=='entity_id'))}:{id:1,type:'call_service',domain,service:action,service_data:body}));
+        else if(m.type==='auth_ok')ws.send(JSON.stringify({id:1,type:'call_service',domain,service:action,service_data:body}));
         else if(m.type==='result'&&m.id===1){
           if(m.success){finish(null,m.result);return}
           const detail=String(m.error?.message||'').replace(/https?:\/\/\S+|\b[A-Za-z0-9_-]{35,}\b/g,'[omesso]').slice(0,180);
-          const cut=action==='join'?'Aggiunta altoparlante':action==='unjoin'?'Rimozione altoparlante':action==='transfer_queue'?'Trasferimento musica':action==='turn_on'?'Attivazione gruppo':'Comando musicale';
+          const cut=action==='join'?'Aggiunta altoparlante':action==='unjoin'?'Rimozione altoparlante':'Comando altoparlante';
           const hint=/group|member|sync|unsupported|not support/i.test(detail)&&['join','unjoin','turn_on'].includes(action)?' Verifica che il gruppo abbia i membri dinamici attivi.':'';
           finish(Error(cut+': '+(detail||'comando rifiutato')+hint));
         }
@@ -440,462 +421,115 @@ function musicCommand(domain,action,body){
 function musicLink(label,url){const a=el('a',label,'music-link');a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a}
 function panelFigurine(d){const n=figurine(d),svg=n.querySelector('svg');svg.innerHTML=mapDeviceArt(d);if(['tv','soundbar'].includes(d.type))svg.setAttribute('viewBox','-27 0 126 68');n.classList.add('panel-figurine');return n}
 function musicCard(icon,title,subtitle,action){const b=btn('',action,'music-card sh-icon-button');const visual=typeof icon==='string'?shIcon(icon==='🏠'?'house':icon==='🟢'?'spotify':icon==='🎧'?'playlists':'track'):icon;b.append(visual,el('strong',title),el('small',subtitle));return b}
-function musicBrowse(id,category){const current=epoch,host=base,secret=token;return new Promise((resolve,reject)=>{let ws,done=false,timer;const finish=(error,result)=>{if(done)return;done=true;clearTimeout(timer);try{ws?.close()}catch{}error?reject(error):resolve(result)};try{ws=new WebSocket(host.replace(/^https:/,'wss:')+'/api/websocket');timer=setTimeout(()=>finish(Error('Spotify non risponde')),12000);ws.onmessage=e=>{if(current!==epoch){finish(Error('Connessione cambiata'));return}let m;try{m=JSON.parse(e.data)}catch{return}if(m.type==='auth_required')ws.send(JSON.stringify({type:'auth',access_token:secret}));else if(m.type==='auth_ok')ws.send(JSON.stringify({id:1,type:'media_player/browse_media',entity_id:id}));else if(m.type==='auth_invalid')finish(Error('Autorizzazione Spotify non disponibile'));else if(m.type==='result'&&m.id===1){if(!m.success){finish(Error('Libreria Spotify non disponibile'));return}const cat=m.result?.children?.find(x=>x.media_content_id===category||String(x.media_content_type||'').endsWith(category));if(!cat){finish(Error('Sezione Spotify non disponibile'));return}ws.send(JSON.stringify({id:2,type:'media_player/browse_media',entity_id:id,media_content_id:cat.media_content_id,media_content_type:cat.media_content_type}))}else if(m.type==='result'&&m.id===2){finish(m.success?null:Error('Libreria Spotify non disponibile'),m.result)}};ws.onerror=()=>finish(Error('Collegamento Spotify non disponibile'));ws.onclose=()=>finish(Error('Collegamento Spotify chiuso'))}catch(e){finish(e)}})}
 function musicInfo(){if(musicDiscovery?.epoch===epoch&&Date.now()-musicDiscovery.time<120000)return musicDiscovery.promise;const current=epoch;const promise=(async()=>{const info={entries:{},services:{},spotify:[]};try{const services=await api('/api/services');info.services=services.find(x=>x.domain==='music_assistant')?.services||{}}catch{}try{const response=await fetch(base+'/api/template',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({template:"{% set ns=namespace(items=[]) %}{% for e in integration_entities('music_assistant') if e.startswith('media_player.') %}{% set ns.items=ns.items+[[e,config_entry_id(e)]] %}{% endfor %}{{ {'ma':ns.items,'spotify':integration_entities('spotify') | select('match','^media_player[.]') | list} | to_json }}"}),credentials:'omit',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(10000)});if(response.ok){const x=JSON.parse(await response.text());info.entries=Object.fromEntries(x.ma||[]);info.spotify=x.spotify||[]}}catch{}if(current!==epoch)throw Error('Connessione cambiata');musicResolved=info;return info})();musicDiscovery={epoch:current,time:Date.now(),promise};return promise}
 const musicAliasKey=(v,id=false)=>norm(id?String(v||'').replace(/_\d+$/,''):v).replace(/ (?:music assistant|ma|mass)$/,'');
 const musicNames=t=>[musicAliasKey(musicName(t)),musicAliasKey(t?.entity_id?.split('.')[1],true)].filter(Boolean);
 const musicAliases=(d,s)=>[musicAliasKey(d.name),...(s?musicNames(s):[])].filter(Boolean);
-function musicGroupEntity(t){return !!t&&(/group/.test(String(t.attributes?.mass_player_type||'').toLowerCase())||/\b(?:gruppo|group|multiroom|tutta la casa)\b/.test(norm(musicName(t)+' '+t.entity_id.split('.')[1]))||t.entity_id===musicRead(':universalGroup',null))}
+// Each Spotify destination is a dynamic virtual group with one default room.
+const musicCasaNames=['Home Mini camera','Nest Hub','Nest Mini terrazzo','Sonos Roam','Soundbar'];
+function musicCasaGroup(t){return media(t)&&musicCasaNames.some(name=>norm(musicName(t))===norm(name+' Casa')||musicAliasKey(t.entity_id.split('.')[1],true)===norm(name+' Casa'))}
+const musicCasaPlaying=t=>mediaReady(t)&&['playing','buffering'].includes(t.state);
+function musicCasaSession(info=musicResolved){
+  const groups=[...states.values()].filter(t=>mediaReady(t)&&musicCasaGroup(t)&&musicIsMA(t,info));
+  const active=groups.filter(musicCasaPlaying);
+  if(active.length===1)return active[0];
+  if(active.length>1)return null;
+  const paused=groups.filter(t=>t.state==='paused'&&/spotify/i.test(t.attributes?.source||'')&&musicMembers(t).length);
+  return paused.length===1?paused[0]:null;
+}
+function musicGroupEntity(t){return !!t&&(/group/.test(String(t.attributes?.mass_player_type||'').toLowerCase())||/\b(?:gruppo|group|multiroom|tutta la casa)\b/.test(norm(musicName(t)+' '+t.entity_id.split('.')[1]))||musicCasaGroup(t))}
 function musicIsMA(t,info=musicResolved){return !!t&&(Object.hasOwn(info?.entries||{},t.entity_id)||Object.hasOwn(t.attributes||{},'mass_player_type')||(!Object.keys(info?.entries||{}).length&&t.attributes?.source==='Music Assistant Queue'))}
 function musicOutput(t){return media(t)&&!musicGroupEntity(t)&&!/^media_player\.spotify(?:_|$)/.test(t.entity_id)&&!/dashboard|display/.test(String(t.attributes?.mass_player_type||'').toLowerCase())&&!!(Number(t.attributes?.supported_features)&(1|4|16|32|16384))}
 function musicCandidate(t,d){if(!musicOutput(t))return false;const names=musicNames(t);return !data.devices.some(o=>o.id!==d.id&&audio(o)&&(o.haEntity===t.entity_id||musicAliases(o,null).some(a=>names.includes(a))))}
 function musicNative(d,info=musicResolved){const all=[...states.values()].filter(t=>musicCandidate(t,d)&&!musicIsMA(t,info)&&(t.entity_id===d.haEntity||musicNames(t).includes(musicAliasKey(d.name))));const explicit=all.find(t=>t.entity_id===d.haEntity);if(explicit&&mediaReady(explicit))return explicit;const ready=all.filter(mediaReady);return ready.length===1?ready[0]:all.length===1?all[0]:explicit||null}
-function musicCover(raw){try{let u=new URL(raw);if(u.pathname==='/imageproxy'&&u.searchParams.get('path'))u=new URL(u.searchParams.get('path'));return u.protocol==='https:'&&!u.username&&!u.password&&['i.scdn.co','mosaic.scdn.co','image-cdn.spotifycdn.com','seeded-session-images.scdn.co','image-optimizer.spotifycdn.com'].includes(u.hostname)?u.href:null}catch{return null}}
 function musicMA(d,info=musicResolved){const saved=musicRead(':players',{}),all=[...states.values()].filter(x=>musicIsMA(x,info)&&mediaReady(x)&&feature(x,512)&&musicCandidate(x,d));const eligible=all.filter(x=>!data.devices.some(o=>o.id!==d.id&&audio(o)&&saved[o.id]===x.entity_id));const own=eligible.find(x=>x.entity_id===d.haEntity)||eligible.find(x=>x.entity_id===saved[d.id]);if(own)return own;const aliases=musicAliases(d,musicNative(d,info)),matches=eligible.filter(x=>musicNames(x).some(n=>aliases.includes(n)));const typed=matches.filter(x=>String(x.attributes?.mass_player_type||'').toLowerCase()==='player');return typed.length===1?typed[0]:matches.length===1?matches[0]:null}
 function musicLive(d,info=musicResolved){const ma=musicMA(d,info),native=musicNative(d,info),rank=s=>s?.state==='playing'?3:s?.state==='buffering'?2:s?.state==='paused'?1:0;return rank(native)>rank(ma)?native:rank(ma)?ma:null}
 function musicDisplay(d,info=musicResolved){return musicLive(d,info)||musicMA(d,info)||musicNative(d,info)||linked(d)}
 function displayState(d){return connected?(audio(d)?musicDisplay(d):linked(d)):null}
-function musicPlaybackCandidates(item){
-  const x=musicSpotifyUri(item.uri);
-  if(!x)return item.library&&musicLibraryUri(item.uri)?[item.uri]:[];
-  const original=String(item.originalUri||''),mapped=String(item.maUri||'');
-  const native=v=>/^spotify(?:[_-][a-zA-Z0-9_-]+)?:\/\//.test(v)&&musicSpotifyUri(v)?.type===x.type;
-  // Try MA-native identifiers before a public Spotify link; never substitute a search result by title.
-  return [...new Set([native(original)||musicLibraryUri(original)?original:null,native(mapped)?mapped:null,'spotify://'+x.type+'/'+x.id,'https://open.spotify.com/'+x.type+'/'+x.id].filter(Boolean))];
-}
-function musicNoItems(e){return /\b(?:not (?:be )?found|no (?:playable |matching |available )?(?:tracks?|items?|media)|nothing to play)\b|nessun (?:brano|elemento)|non ci sono brani/i.test(e?.message||'')&&!/\b(?:player|device|service|entity|queue|authentication|authorization|token|rate limit)\b.{0,30}\b(?:not (?:be )?found|no )/i.test(e?.message||'')}
-async function musicPlayItem(target,item,info,guard){
-  const ids=musicPlaybackCandidates(item);if(!ids.length)throw Error('Brano Spotify non valido.');guard();
-  for(let i=0;i<ids.length;i++){
-    try{
-      const enqueue=item.type==='track'?'play':'replace';
-      if(info.services.play_media)await musicCommand('music_assistant','play_media',{entity_id:target,media_id:ids[i],media_type:item.type,enqueue});
-      else await musicCommand('media_player','play_media',{entity_id:target,media_content_id:ids[i],media_content_type:item.type,enqueue});
-      guard();return;
-    }catch(e){
-      if(!musicNoItems(e))throw e;
-      if(i===ids.length-1)throw Error('Brano trovato, ma Music Assistant non riesce a recuperarlo per la riproduzione. Verifica la riproduzione Spotify direttamente in Music Assistant.');
-      guard();
-    }
-  }
-}
-function musicSpotifyAccounts(info){return [...states.values()].filter(s=>mediaReady(s)&&(info?.spotify?.includes(s.entity_id)||/^media_player\.spotify(?:_|$)/.test(s.entity_id)))}
-function musicDirect(d,info,account){const s=linked(d);if(!account||!feature(account,512)||!feature(account,2048)||!mediaReady(s)||/sonos/i.test(d.brand+' '+d.name))return null;const names=musicAliases(d,s),sources=(account.attributes?.source_list||[]).filter(x=>names.includes(norm(x)));return sources.length===1?{account,source:sources[0]}:null}
-function musicFamily(d){const n=norm(d.brand+' '+d.name);if(/sonos/.test(n))return 'sonos';if(/nest|google|home mini|chromecast/.test(n))return 'cast';return ''}
-function musicCanJoin(d,s,o,t,info){if(!mediaReady(s)||!mediaReady(t)||!feature(s,524288)||s.entity_id===t.entity_id)return false;const sa=s.attributes||{},allowed=sa.can_group_with;if(Array.isArray(allowed)&&allowed.includes(t.entity_id))return true;if((sa.group_members||[]).includes(t.entity_id))return true;const a=musicFamily(d),b=musicFamily(o);if(a!=='sonos'||a!==b)return false;const ma=info?.entries||{};return !!ma[s.entity_id]===!!ma[t.entity_id]&&(!ma[s.entity_id]||ma[s.entity_id]===ma[t.entity_id])}
-// The dedicated group owns the queue even when only one speaker is playing.
 const musicPhysical=d=>audio(d)&&!/\b(?:tutta la casa|multiroom my home)\b/.test(norm(d.name));
-const musicActive=t=>mediaReady(t)&&['playing','paused','buffering'].includes(t.state);
-function musicSyncGroup(t){return !!t&&[norm(musicName(t)),norm(t.entity_id.split('.')[1])].some(n=>/^(?:multiroom my home sync|my home sync test)(?: \d+)?$/.test(n))}
 function musicVolumeTarget(d,info=musicResolved){
   // Never send a volume action to a virtual group or its shared queue.
   const native=musicNative(d,info),ma=musicMA(d,info);
   const candidates=[native,ma].filter(t=>mediaReady(t)&&!musicGroupEntity(t));
   return candidates.find(t=>feature(t,4)&&Number.isFinite(t.attributes?.volume_level))||candidates.find(t=>feature(t,4))||candidates.find(t=>feature(t,8)||feature(t,1024))||null;
 }
-function musicTerrace(o){return /nest mini terrazzo/.test(norm(o?.name))}
-function musicGroups(info){
-  const all=Object.keys(info?.entries||{}).map(id=>states.get(id)).filter(t=>mediaReady(t)&&feature(t,512));
-  const names=t=>[norm(musicName(t)),norm(t.entity_id.split('.')[1])];
-  const sync=all.filter(musicSyncGroup),legacy=all.filter(t=>names(t).some(n=>/^multiroom my home(?: \d+)?$/.test(n)));
-  return {sync:sync.length===1?sync[0]:null,legacy:legacy.length===1?legacy[0]:null};
-}
-function musicUniversal(info){
-  const {sync,legacy}=musicGroups(info);
-  // Keep an existing session intact, but start new sessions on the dynamic
-  // Universal group: all five physical players, including the terrace Cast,
-  // can be added later without requiring a Sendspin-capable speaker.
-  const active=[legacy,sync].find(musicActive);
-  return active||[legacy,sync].find(t=>feature(t,524288))||legacy||sync;
-}
 function musicMembers(g){return [...new Set((Array.isArray(g?.attributes?.group_members)?g.attributes.group_members:[]).filter(id=>id!==g?.entity_id))]}
-// Match only a verified Spotify track, never a similarly named unrelated result.
-function musicExactTrack(raw,title,artist){
-  const key=v=>String(v||'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
-  const names=v=>String(v||'').split(/\s*(?:,|;| & | feat\. | featuring )\s*/i).map(key).filter(Boolean);
-  const expected=names(artist);
-  if(!key(title)||!expected.length)return null;
-  return (Array.isArray(raw?.tracks)?raw.tracks:[]).map(x=>musicResult(x,'track')).find(x=>x&&x.type==='track'&&/^spotify(?::|[_-])/i.test(x.uri)&&key(x.title)===key(title)&&names(x.artist).some(a=>expected.includes(a)))||null;
-}
-function musicPosition(t){const a=t?.attributes||{},duration=Number(a.media_duration),position=Number(a.media_position);if(!Number.isFinite(duration)||duration<=0||a.media_position==null||!Number.isFinite(position)||position<0)return null;const time=Date.parse(a.media_position_updated_at);return Math.max(0,Math.min(duration-1,position+(t.state==='playing'&&Number.isFinite(time)?Math.max(0,(Date.now()-time)/1000):0)))}
-function musicSelection(actual,chosen,toggle){const next=new Set(actual.length?actual:chosen);if(next.has(toggle))next.delete(toggle);else next.add(toggle);return [...next]}
-async function musicSetMembers(groupId,desired,service,read,verify){
-  const before=musicMembers(read(groupId));
-  const added=desired.filter(id=>!before.includes(id));
-  // Wait for each membership change before sending the next one.
-  for(const id of added){await service('join',groupId,{group_members:[id]});await verify(g=>musicMembers(g).includes(id))}
-  const now=musicMembers(read(groupId));
-  for(const id of now.filter(id=>!desired.includes(id))){for(let n=0;n<2;n++){try{await service('unjoin',id);await verify(g=>!musicMembers(g).includes(id));break}catch(e){if(/HTTP (401|403)/.test(e.message)||n===1)throw e;if(!musicMembers(read(groupId)).includes(id))break}}}
-  const matches=g=>{const actual=musicMembers(g);return actual.length===desired.length&&desired.every(id=>actual.includes(id))};
-  if(!matches(read(groupId)))await verify(matches);
-}
 function audioPanel(d,s){
   const box=q('light-actions'),current=epoch;
-  box.replaceChildren();box.dataset.audioSignature=audioSignature(s);box.dataset.audioDevice=d.id;box.dataset.audioConnected=String(connected);
-  q('light-name').textContent=d.name;q('light-state').textContent=mediaDescription(s);
-  const deck=el('div',undefined,'media-deck music-deck music-simple'),head=el('div',undefined,'music-player-head'),vol=el('div',undefined,'music-player-volume'),groups=el('div',undefined,'music-group'),items=el('div',undefined,'music-library'),statusLine=el('p','','media-note'),playerPane=el('div',undefined,'music-player-pane'),speakerPane=el('div',undefined,'music-speaker-pane');
-  statusLine.setAttribute('role','status');box.append(deck);playerPane.append(head,vol,statusLine);speakerPane.append(groups);statusLine.classList.add('music-command-note');const libraryPane=el('div',undefined,'music-library'),quickLibrary=el('details',undefined,'music-quick-library');quickLibrary.append(el('summary','Ricerca rapida (facoltativa)'),items);deck.append(playerPane,libraryPane,speakerPane);
+  box.replaceChildren();box.dataset.audioDevice=d.id;box.dataset.audioConnected=String(connected);
+  q('light-name').textContent='Altoparlanti';
+  const deck=el('div',undefined,'media-deck music-deck music-simple spotify-speakers'),statusLine=el('p','','media-note'),group=el('div',undefined,'music-group'),grid=el('div',undefined,'music-grid group-grid'),mixer=el('div',undefined,'speaker-volumes');
+  const launch=musicLink('Apri Spotify','https://open.spotify.com/');launch.classList.add('music-spotify-launch');
+  launch.style.cssText='display:flex;align-items:center;justify-content:center;border-radius:12px;text-decoration:none;padding:10px;box-sizing:border-box';
+  statusLine.setAttribute('role','status');
+  deck.append(launch,el('p','Scegli musica e destinazione in Spotify. Qui gestisci soltanto gli altoparlanti.','media-note'),group,statusLine,el('div','♫ Volumi indipendenti','music-bubble compact'),mixer);
+  group.append(el('div','♫ Dove ascoltiamo?','music-bubble compact'),grid);box.append(deck);
   const own=()=>q('light-dialog').open&&activeId===d.id&&epoch===current&&deck.isConnected;
-  let info=musicResolved,account=null,lastSig='',pending=false,chosen=null,request=0,groupSig='';
-  const volumeRows=new Map(),volumeJobs=new Set(),volumeWanted=new Map(),volumeInFlight=new Map(),toggleWanted=new Map();let draining=false,volumeTimer=0,toggleTimer=0;
-  const tell=v=>{if(own())statusLine.textContent=v};
-  const speaker=()=>musicDisplay(d,info);
-  const volumeTarget=o=>musicVolumeTarget(o,info);
-  const universal=()=>musicUniversal(info);
-  const options=()=>data.devices.filter(musicPhysical).map(o=>{const t=musicMA(o,info);return {o,t,live:musicLive(o,info)}});
-  const sources=()=>options().filter(x=>x.t&&x.live);
-  const sourceCandidate=()=>{const all=sources();return all.find(x=>x.t.entity_id===ownId())||(all.length===1?all[0]:null)};
-  const memberIds=()=>options().map(x=>x.t?.entity_id).filter(Boolean);
-  const activeIds=()=>{const g=universal();return musicActive(g)?musicMembers(g):[]};
-  const ownId=()=>musicMA(d,info)?.entity_id;
-  const initial=()=>ownId()?[ownId()]:[];
-  const selection=()=>activeIds().length?activeIds():(sourceCandidate()?[sourceCandidate().t.entity_id]:(chosen??initial()));
-  const control=()=>{const g=universal();return musicActive(g)&&musicMembers(g).includes(ownId())?g:musicLive(d,info)||speaker()};
-  const guard=()=>{if(current!==epoch||!connected)throw Error('Connessione non disponibile')};
-  async function service(action,id,args={}){guard();await musicCommand('media_player',action,{entity_id:id,...args})}
-  async function readPlayer(id){guard();const t=await api('/api/states/'+encodeURIComponent(id));guard();if(t?.entity_id!==id)throw Error('Risposta del lettore non valida.');states.set(id,t);return t;}
-  async function waitGroup(id,test){
-    for(let i=0;i<18;i++){const g=await readPlayer(id);if(mediaReady(g)&&test(g))return g;await new Promise(r=>setTimeout(r,i<4?250:500))}
-    throw Error('Gli altoparlanti non hanno ancora risposto. Riprova.');
-  }
-  async function transaction(fn){if(!own()||pending||busy||!connected)return false;pending=true;tell('');drawGroups(true);drawVolumes();try{await run(async()=>{try{await refresh();guard();await fn();await refresh()}catch(e){if(/HTTP (401|403)/.test(e.message))throw e;tell(e.message||'Non sono riuscito. Riprova.')}})}finally{pending=false;if(own()){lastSig='';sync();drawGroups(true);scheduleVolumes();scheduleToggles()}}return true;}
-  function validGroup(preferLegacy=false){const g=musicUniversal(info,preferLegacy);if(!g)throw Error('La musica in più stanze non è ancora disponibile.');if(!feature(g,524288))throw Error('Il gruppo musicale non consente ancora di aggiungere o rimuovere altoparlanti.');return g}
-  function checkMembers(g,desired){
-    if(!desired.length||desired.some(id=>!memberIds().includes(id)))throw Error('Un altoparlante non è disponibile.');
-    // Never detach devices from unrelated groups or move another server's players.
-    for(const id of desired){const t=states.get(id);if(!mediaReady(t)||info.entries[id]!==info.entries[g.entity_id])throw Error('Un altoparlante non è disponibile.');if((t.attributes?.group_members||[]).some(x=>x!==id&&x!==g.entity_id&&!musicMembers(g).includes(x)))throw Error('Un altoparlante sta già suonando altrove.')}
-  }
-  function captureVolumes(ids,joining=[]){
-    const remembered=musicRead(':volumes',{}),snapshot=[];
-    for(const {o,t} of options()){
-      if(!ids.includes(t?.entity_id))continue;
-      const v=volumeTarget(o),level=v?.attributes?.volume_level;
-      if(v&&feature(v,4)){
-        const saved=remembered[o.id],value=joining.includes(t.entity_id)&&Number.isFinite(saved)?saved:Number.isFinite(level)?level:saved;
-        if(Number.isFinite(value)&&value>=0&&value<=1)snapshot.push({o,value});
-      }
-    }
-    return snapshot;
-  }
-  async function preserveVolumes(snapshot){
-    if(!snapshot.length)return;
-    guard();
-    for(const {o,value} of snapshot){
-      if(volumeWanted.has(o.id)||volumeInFlight.has(o.id))continue;
-      const v=volumeTarget(o);
-      if(!v||!feature(v,4))continue;
-      const actual=v.attributes?.volume_level;
-      if(!Number.isFinite(actual)||Math.abs(actual-value)>.015){
-        try{await service('volume_set',v.entity_id,{volume_level:value})}
-        catch(e){if(/HTTP (401|403)/.test(e.message))throw e;console.warn('Volume individuale non confermato',o.name)}
-      }
-    }
-  }
-  async function prepare(g,desired){
-    checkMembers(g,desired);
-    const added=desired.filter(id=>!musicMembers(g).includes(id)),snapshot=added.length?captureVolumes(desired,added):[];
-    // Set previously chosen room volume before a newly added speaker begins playing.
-    await preserveVolumes(snapshot.filter(({o})=>added.includes(musicMA(o,info)?.entity_id)));
+  let info=musicResolved,pending=null,lastSig='',notice='',noticeUntil=0;
+  const rows=new Map();
+  const options=()=>data.devices.filter(musicPhysical).map(o=>({o,t:musicMA(o,info),live:musicLive(o,info)}));
+  const session=()=>musicCasaSession(info);
+  const tell=(message)=>{notice=message;noticeUntil=Date.now()+14000;sync()};
+  const guard=()=>{if(current!==epoch||!connected)throw Error('Connessione non disponibile.')};
+  async function readPlayer(id){guard();const t=await api('/api/states/'+encodeURIComponent(id));guard();if(t?.entity_id!==id)throw Error('Lettore non disponibile.');states.set(id,t);return t}
+  async function toggle(o){
+    if(!own()||pending||!connected)return;
+    pending=o.id;notice='';sync();
     try{
-      await musicSetMembers(g.entity_id,desired,service,id=>states.get(id),test=>waitGroup(g.entity_id,test));
-    }catch(e){
-      const missing=desired.filter(id=>!musicMembers(states.get(g.entity_id)).includes(id));
-      const terrace=options().find(({o,t})=>musicTerrace(o)&&missing.includes(t?.entity_id));
-      if(terrace&&musicSyncGroup(g)&&!/HTTP (401|403)/.test(e.message))throw Error(terrace.o.name+' non ha confermato l’ingresso nel gruppo sincronizzato. Potrebbe non supportare Sendspin; prova a selezionarlo da solo a musica ferma.');
-      throw e;
-    }finally{if(snapshot.length)try{await Promise.all(snapshot.map(async ({o})=>{const v=volumeTarget(o);if(v)await readPlayer(v.entity_id)}));await preserveVolumes(snapshot)}catch(e){if(/HTTP (401|403)/.test(e.message))throw e}}
-  }
-  async function joinAfterPlayback(g,desired){
-    await refresh();guard();
-    await prepare(states.get(g.entity_id)||g,desired);
-    await waitGroup(g.entity_id,t=>musicActive(t));
-  }
-  async function currentQueue(source){
-    if(source.live.entity_id!==source.t.entity_id||!info.services.get_queue||!info.services.transfer_queue)return null;
-    const a=source.t.attributes||{};
-    if(a.source&&a.source!=='Music Assistant Queue')return null;
-    try{const response=await api('/api/services/music_assistant/get_queue?return_response',{entity_id:source.t.entity_id});const queue=response.service_response?.[source.t.entity_id]||response.service_response;return queue?.current_item?queue:null}
-    catch(e){if(/HTTP (401|403)/.test(e.message))throw e;return null}
-  }
-  async function recoverSpotify(source){
-    const native=musicNative(source.o,info)?.attributes||{},attrs={...native,...source.live.attributes},direct=musicSpotifyUri(attrs.media_content_id)||musicSpotifyUri(native.media_content_id);
-    if(direct?.type==='track')return direct;
-    const title=attrs.media_title||native.media_title,artist=musicArtist(attrs.media_artist||native.media_artist);
-    const entry=info.entries[source.t.entity_id];
-    if(title&&artist&&entry&&info.services.search){
-      const response=await api('/api/services/music_assistant/search?return_response',{config_entry_id:entry,name:title,artist,media_type:['track'],library_only:false,limit:20});
-      const match=musicExactTrack(response.service_response||response,title,artist);
-      if(match)return match;
-    }
-    throw Error('Non trovo il brano in corso su Spotify. La musica non è stata interrotta.');
-  }
-  async function clearGroup(g){
-    await musicSetMembers(g.entity_id,[],service,id=>states.get(id),test=>waitGroup(g.entity_id,test));
-  }
-  async function extendPlayback(source,id){
-    const desired=[source.t.entity_id,id],g=validGroup(options().some(({o,t})=>musicTerrace(o)&&desired.includes(t?.entity_id)));
-    checkMembers(g,desired);
-    // Resolve the original queue or exact Spotify track before touching any speaker.
-    const queue=await currentQueue(source),track=queue?null:await recoverSpotify(source);
-    guard();
-    // Start the dynamic group with the new speaker only. The original source stays
-    // independent until its queue can be transferred or the Spotify track is ready.
-    let started=false;
-    try{
-      await prepare(g,[id]);
-      if(queue)await musicCommand('music_assistant','transfer_queue',{entity_id:g.entity_id,source_player:source.t.entity_id,auto_play:true});
-      else await musicPlayItem(g.entity_id,track,info,guard);
-      await waitGroup(g.entity_id,t=>musicActive(t));
-      started=true;
-      await joinAfterPlayback(g,desired);
-      if(track&&feature(states.get(g.entity_id),2)){
-        const position=musicPosition(source.live);
-        if(position!==null)try{await service('media_seek',g.entity_id,{seek_position:position})}catch{}
+      await refresh();guard();
+      const g=session(),t=musicMA(o,info);
+      if(!g){tell('Avvia la musica in Spotify su «'+o.name+' · Casa», poi torna qui.');return}
+      if(!t||!mediaReady(t)||!feature(g,524288)||!info?.entries?.[t.entity_id]||info.entries[t.entity_id]!==info.entries[g.entity_id])throw Error(o.name+': altoparlante non disponibile per il gruppo.');
+      const before=musicMembers(g),id=t.entity_id,gid=g.entity_id;
+      if(!before.length)throw Error('Sto ancora rilevando gli altoparlanti. Riprova tra poco.');
+      const remove=before.includes(id);
+      if(remove&&before.length===1){tell('Per fermare l’ultimo altoparlante, metti in pausa Spotify.');return}
+      const fresh=await readPlayer(gid);
+      if(session()?.entity_id!==gid||musicMembers(fresh).includes(id)!==remove)throw Error('La destinazione è cambiata. Riprova.');
+      // Only audio routing: never recreate, transfer, start or stop a music queue.
+      await musicCommand('media_player',remove?'unjoin':'join',remove?{entity_id:id}:{entity_id:gid,group_members:[id]});
+      let confirmed=false;
+      for(let i=0;i<20;i++){
+        const next=await readPlayer(gid);
+        if(musicMembers(next).includes(id)===!remove){confirmed=true;break}
+        if(!musicCasaPlaying(next)&&next.state!=='paused')break;
+        await new Promise(r=>setTimeout(r,500));
       }
-      chosen=null;
-    }catch(e){
-      if(!started){try{await refresh();if(!musicActive(states.get(g.entity_id)))await clearGroup(g)}catch{}}
-      throw e;
+      if(!confirmed)throw Error(o.name+': modifica non confermata dal dispositivo. Riprova.');
+      tell(remove?o.name+' scollegato':o.name+' aggiunto');
+    }catch(e){tell(e.message||'Operazione non riuscita.')}
+    finally{pending=null;lastSig='';if(own())sync();try{await refresh()}catch{}}
+  }
+  async function volume(o,target,action,args){
+    if(!own()||!connected)return;const row=rows.get(o.id);if(!row||row.sending)return;
+    row.sending=true;
+    try{guard();if(musicVolumeTarget(o,info)?.entity_id!==target.entity_id)throw Error('Altoparlante non disponibile.');
+      await musicCommand('media_player',action,{entity_id:target.entity_id,...args});
+      await readPlayer(target.entity_id);
+    }catch(e){tell(o.name+': '+e.message)}finally{row.sending=false;sync()}
+  }
+  function drawVolumes(opts){
+    for(const {o} of opts){
+      const target=musicVolumeTarget(o,info),a=target?.attributes||{},signature=JSON.stringify([target?.entity_id,a.supported_features,a.volume_level,a.is_volume_muted]);
+      const old=rows.get(o.id);if(old&&(old.dragging||old.sending||old.signature===signature))continue;
+      const row=el('div',undefined,'speaker-volume-row'),record={row,signature,dragging:false,sending:false};
+      row.append(el('strong',o.name));const ctrl=target&&mediaVolume(target,(t,act,args)=>void volume(o,t,act,args));
+      if(ctrl){const input=ctrl.querySelector('input[type=range]');if(input){input.setAttribute('aria-label','Volume '+o.name);input.disabled=!Number.isFinite(a.volume_level);if(input.disabled)ctrl.querySelector('output').textContent='—';input.addEventListener('pointerdown',()=>record.dragging=true);for(const evt of ['pointerup','pointercancel','change','blur'])input.addEventListener(evt,()=>record.dragging=false)}row.append(ctrl)}else row.append(el('small','Non disponibile','media-note'));
+      if(old)old.row.replaceWith(row);else mixer.append(row);rows.set(o.id,record);
     }
   }
-  async function stopPlayer(t){
-    if(!mediaReady(t))throw Error('Altoparlante non disponibile.');
-    const id=t.entity_id;let error;
-    for(let n=0;n<2;n++){
-      const fresh=await readPlayer(id);if(!musicActive(fresh)&&fresh.state!=='on')return;
-      for(const [action,bit] of (n===0?[['media_stop',4096],['turn_off',256]]:[['turn_off',256],['media_stop',4096]])){
-        if(!feature(fresh,bit))continue;
-        try{await service(action,id);await waitGroup(id,x=>!musicActive(x)&&x.state!=='on');return}catch(e){if(/HTTP (401|403)/.test(e.message))throw e;error=e}
-      }
-    }
-    throw Error(error?'Non ha confermato lo spegnimento.':'Non consente lo spegnimento da qui.');
+  function sync(){
+    if(!own())return;
+    const g=session(),members=musicMembers(g),opts=options(),playing=opts.filter(x=>x.live&&musicCasaPlaying(x.live));
+    const native=(!g&&playing.length)?playing.map(x=>x.o.name).join(', '):'';
+    q('light-state').textContent=g?'Spotify · '+musicName(g):native?'In ascolto · '+native:'Scegli dove ascoltare in Spotify';
+    statusLine.textContent=Date.now()<noticeUntil&&notice?notice:!connected?'Home Assistant non collegato.':g?'Tocca una cassa per aggiungerla o rimuoverla.':native?'Per aggiungere casse di marche diverse, scegli in Spotify una destinazione con «· Casa».':'In Spotify scegli «'+d.name+' · Casa» e avvia una canzone.';
+    const sig=JSON.stringify([g?.entity_id,g?.state,members,pending,opts.map(x=>[x.o.id,x.t?.entity_id,x.t?.state,x.live?.state])]);
+    if(sig!==lastSig){lastSig=sig;grid.replaceChildren();for(const {o,t,live} of opts){const on=!!t&&members.includes(t.entity_id),direct=!g&&musicCasaPlaying(live),label=pending===o.id?'Attendi…':on?(g.state==='paused'?'In pausa':'In ascolto'):direct?'In ascolto':!t?'Offline':'';const b=musicCard(panelFigurine(o),o.name,label,()=>void toggle(o));b.disabled=!!pending||!connected||(!t&&!!g);b.setAttribute('aria-pressed',String(on||direct));b.classList.toggle('speaker-live',on||direct);grid.append(b)}}
+    drawVolumes(opts);
   }
-  async function stopDetached(id){
-    const option=options().find(x=>x.t?.entity_id===id);
-    if(!option)throw Error('Altoparlante non disponibile.');
-    // Check membership again before stopping an individual output. Never stop an active group by proxy.
-    for(const g of Object.values(musicGroups(info)).filter(Boolean)){
-      const fresh=await readPlayer(g.entity_id);
-      if(musicActive(fresh)&&musicMembers(fresh).includes(id))throw Error(option.o.name+': ancora nel gruppo.');
-    }
-    const ids=[...new Set([musicNative(option.o,info)?.entity_id,id].filter(Boolean))];
-    for(const output of ids){
-      const t=await readPlayer(output);
-      if(!mediaReady(t))continue;
-      if(musicActive(t)||t.state==='on'){
-        if(musicMembers(t).length)throw Error(option.o.name+': appartiene a un altro gruppo attivo.');
-        try{await stopPlayer(t)}catch(e){if(/HTTP (401|403)/.test(e.message))throw e;}
-      }
-    }
-    for(const output of ids){const t=await readPlayer(output);if(musicActive(t)||t.state==='on')throw Error(option.o.name+': non ha confermato lo spegnimento.')}
-  }
-  function selectedNow(id){return activeIds().includes(id)||sources().some(x=>x.t.entity_id===id)||selection().includes(id)}
-  function toggle(id){if(!id||!info||!connected)return;const want=!(toggleWanted.has(id)?toggleWanted.get(id):selectedNow(id));toggleWanted.set(id,want);drawGroups(true);scheduleToggles()}
-  function scheduleToggles(){if(toggleTimer||!own()||!toggleWanted.size)return;toggleTimer=setTimeout(()=>{toggleTimer=0;void drainToggles()},60)}
-  async function drainToggles(){if(!own()||!connected||draining)return;if(pending||busy||volumeJobs.size){scheduleToggles();return}draining=true;
-    try{while(own()&&toggleWanted.size&&!pending&&!busy){const [id,want]=toggleWanted.entries().next().value;
-      await transaction(async()=>{
-        const g=universal(),active=musicActive(g),actual=active?musicMembers(g):[],member=actual.includes(id);
-        if(active){
-          if(want&&member)return;
-          if(!want&&!member){if(sources().some(x=>x.t.entity_id===id))await stopDetached(id);return}
-          if(!want&&actual.length===1){await stopPlayer(g);chosen=[];await stopDetached(id);return}
-          if(want&&musicSyncGroup(g)&&options().some(({o,t})=>musicTerrace(o)&&t?.entity_id===id)){
-            const legacy=musicGroups(info).legacy;
-            if(legacy&&feature(legacy,524288))throw Error('Questa sessione usa il vecchio gruppo sincronizzato. Fermala e avvia di nuovo la musica: da ora potrai aggiungere anche il terrazzo.');
-          }
-          await prepare(validGroup(),want?[...actual,id]:actual.filter(x=>x!==id));chosen=null;if(!want)await stopDetached(id);return;
-        }
-        const source=sourceCandidate(),selectedSource=sources().find(x=>x.t.entity_id===id);
-        if(!want&&selectedSource){await stopDetached(id);chosen=[];return}
-        if(want&&selectedSource)return;
-        if(want&&source){await extendPlayback(source,id);return}
-        if(want&&sources().length>1)throw Error('Apri l’altoparlante di cui vuoi condividere la musica.');
-        const next=new Set(chosen??initial());want?next.add(id):next.delete(id);chosen=[...next];
-      });
-      if(toggleWanted.get(id)===want)toggleWanted.delete(id);drawGroups(true);
-    }}finally{draining=false;scheduleToggles();scheduleVolumes()}
-  }
-  function drawGroups(force=false){if(!own()&&!deck.isConnected)return;const active=activeIds(),sel=selection(),source=sources().map(x=>x.t.entity_id),opts=options(),signature=JSON.stringify([active,sel,[...toggleWanted],source,opts.map(({o,t,live})=>[o.id,t?.entity_id,t?.state,live?.state])]);if(!force&&signature===groupSig)return;groupSig=signature;groups.replaceChildren(el('div','♫ Dove ascoltiamo?','music-bubble compact'));const grid=el('div',undefined,'music-grid group-grid');for(const {o,t,live} of opts){const id=t?.entity_id,on=!!id&&(active.includes(id)||!!live),ready=!!id&&mediaReady(t),selected=!!id&&sel.includes(id),queued=toggleWanted.has(id),pressed=queued?toggleWanted.get(id):on||selected;const b=musicCard(panelFigurine(o),o.name,queued?(pressed?'Aggiunta…':'Spegnimento…'):on?((active.includes(id)?universal():live)?.state==='paused'?'In pausa':'In ascolto'):!ready?'Offline':selected?'Pronto':'',()=>toggle(id));b.disabled=!ready||!info;b.classList.toggle('speaker-live',pressed);b.setAttribute('aria-pressed',String(pressed));b.setAttribute('aria-label',o.name+(pressed?', spegni':', aggiungi'));grid.append(b)}groups.append(grid)}
-  function volumeCommand(o,action,args={}){
-    if(!own()||!connected)return;
-    const queue=volumeWanted.get(o.id)||[];
-    if(action==='volume_set'){const i=queue.findLastIndex(x=>x.action==='volume_set');if(i>=0)queue.splice(i,1);}
-    queue.push({o,action,args});volumeWanted.set(o.id,queue);scheduleVolumes();
-  }
-  function wishedVolume(id){const job=(volumeWanted.get(id)||[]).findLast(x=>x.action==='volume_set')||volumeInFlight.get(id);return job?.action==='volume_set'?job.args.volume_level:undefined}
-  function scheduleVolumes(){if(volumeTimer||!own()||!volumeWanted.size)return;volumeTimer=setTimeout(()=>{volumeTimer=0;void drainVolumes()},80)}
-  async function drainVolumes(){if(!own()||!connected)return;if(pending||busy||draining||toggleWanted.size){scheduleVolumes();return}
-    const jobs=[];
-    for(const [id,queue] of volumeWanted){if(volumeJobs.has(id))continue;const job=queue.shift();if(!queue.length)volumeWanted.delete(id);if(job)jobs.push(sendVolume(job))}
-    await Promise.all(jobs);scheduleVolumes();scheduleToggles();
-  }
-  async function sendVolume(job){const {o,action,args}=job,target=volumeTarget(o);if(!target){tell(o.name+': volume non disponibile');return}
-    volumeJobs.add(o.id);volumeInFlight.set(o.id,job);
-    try{
-      await service(action,target.entity_id,args);
-      if(action==='volume_set'){
-        const matches=t=>Math.abs((t.attributes?.volume_level??-1)-args.volume_level)<=.03;
-        let fresh=await readPlayer(target.entity_id);
-        for(let i=0;i<3&&!matches(fresh)&&!volumeWanted.has(o.id);i++){await new Promise(r=>setTimeout(r,300));fresh=await readPlayer(target.entity_id)}
-        if(!matches(fresh)&&!volumeWanted.has(o.id)){await service(action,target.entity_id,args);fresh=await readPlayer(target.entity_id)}
-        if(matches(fresh)){const saved=musicRead(':volumes',{});musicWrite(':volumes',{...saved,[o.id]:args.volume_level})}
-        else if(!volumeWanted.has(o.id))tell(o.name+': volume inviato, in attesa di conferma.');
-      }else await readPlayer(target.entity_id);
-    }catch(e){tell(o.name+': '+(e.message||'Volume non modificato.'))}
-    finally{volumeJobs.delete(o.id);volumeInFlight.delete(o.id);if(own()){drawVolumes();scheduleVolumes();scheduleToggles()}}
-  }
-  const mixer=el('div',undefined,'speaker-volumes');
-  speakerPane.append(el('div','♫ Volumi indipendenti','music-bubble compact'),mixer);
-  function drawVolumes(force=false){
-    for(const {o} of options()){
-      const v=volumeTarget(o);
-      const desired=wishedVolume(o.id),level=desired??v?.attributes?.volume_level;const signature=JSON.stringify([v?.entity_id,v?.attributes?.supported_features,level,v?.attributes?.is_volume_muted]);
-      const old=volumeRows.get(o.id);
-      if(old&&(old.dragging||(!force&&old.signature===signature)))continue;
-      const row=el('div',undefined,'speaker-volume-row');row.append(el('strong',o.name));
-      const ctrl=v&&mediaVolume({...v,attributes:{...v.attributes,volume_level:level}},(_target,action,args)=>volumeCommand(o,action,args));
-      const record={row,signature,dragging:false};
-      if(ctrl){
-        const range=ctrl.querySelector('input[type=range]');
-        if(range){range.setAttribute('aria-label','Volume '+o.name);range.addEventListener('pointerdown',()=>record.dragging=true);for(const evt of ['pointerup','pointercancel','change','blur'])range.addEventListener(evt,()=>record.dragging=false)}
-        for(const c of ctrl.querySelectorAll('button,input'))c.disabled=c===range&&!Number.isFinite(level);
-        if(range&&!Number.isFinite(level)){ctrl.querySelector('output').textContent='—';range.title='Volume non ancora rilevato'}
-        row.append(ctrl);
-      }else row.append(el('small','Non disponibile','media-note'));
-      if(old)old.row.replaceWith(row);else mixer.append(row);
-      volumeRows.set(o.id,record);
-    }
-  }
-  async function command(t,action,args={}){if(!t)return;await transaction(async()=>{if(mediaReady(states.get(t.entity_id)))await service(action,t.entity_id,args)})}
-  const seekRow=el('div',undefined,'music-seek'),seekRange=el('input'),seekTimes=el('div',undefined,'music-seek-times'),seekCurrent=el('span','0:00'),seekDuration=el('span','0:00');
-  seekRange.type='range';seekRange.min='0';seekRange.step='1';seekRange.setAttribute('aria-label','Posizione del brano');seekTimes.append(seekCurrent,seekDuration);seekRow.append(seekRange,seekTimes);vol.append(seekRow);
-  let draggingSeek=false,seekIdentity='',seekDragIdentity=null,seekHold=0;
-  const timeLabel=v=>{const n=Math.max(0,Math.floor(v||0));return (n>=3600?Math.floor(n/3600)+':':'')+(n>=3600?String(Math.floor(n/60)%60).padStart(2,'0'):Math.floor(n/60))+':'+String(n%60).padStart(2,'0')};
-  const trackIdentity=t=>JSON.stringify([t?.entity_id,t?.attributes?.media_content_id,t?.attributes?.media_title]);
-  function updateSeek(){
-    const t=control(),duration=Number(t?.attributes?.media_duration),pos=musicPosition(t),key=trackIdentity(t);
-    const valid=Number.isFinite(duration)&&duration>0;seekRow.hidden=!valid;if(!valid)return;
-    if(key!==seekIdentity){draggingSeek=false;seekHold=0;seekIdentity=key}
-    seekRange.max=String(Math.ceil(duration));seekRange.disabled=!feature(t,2)||pos===null||pending;
-    if(!draggingSeek&&Date.now()>seekHold){seekRange.value=String(pos??0);seekCurrent.textContent=timeLabel(pos)}
-    seekDuration.textContent=timeLabel(duration);
-    seekRange.style.setProperty('--seek-progress',(100*Number(seekRange.value)/duration)+'%');
-  }
-  seekRange.onpointerdown=()=>{draggingSeek=true;seekDragIdentity=trackIdentity(control())};
-  seekRange.onpointercancel=()=>{draggingSeek=false;seekDragIdentity=null;updateSeek()};
-  seekRange.oninput=()=>{seekCurrent.textContent=timeLabel(Number(seekRange.value));seekRange.style.setProperty('--seek-progress',(100*Number(seekRange.value)/Number(seekRange.max))+'%')};
-  seekRange.onchange=()=>{const t=control(),position=Number(seekRange.value);draggingSeek=false;const expected=seekDragIdentity??seekIdentity;seekDragIdentity=null;if(trackIdentity(t)!==expected||!feature(t,2))return;seekHold=Date.now()+2500;void command(t,'media_seek',{seek_position:position})};
-  const seekTimer=setInterval(()=>{if(!own()){clearInterval(seekTimer);return}updateSeek()},1000);
-  async function resumePlayback(){
-    const t=control();if(!mediaReady(t))return;
-    if(/spotify/i.test(t.attributes?.source||'')){void openSpotify();return}
-    if(!musicIsMA(t,info)||musicActive(t)){void command(t,'media_play');return}
-    let noQueue=false;
-    await transaction(async()=>{
-      if(!info?.services?.get_queue){await service('media_play',t.entity_id);return}
-      const get=async id=>{const res=await api('/api/services/music_assistant/get_queue?return_response',{entity_id:id});return res.service_response?.[id]||res.service_response};
-      const queue=await get(t.entity_id);
-      if(queue?.current_item||queue?.items>0){await service('media_play',t.entity_id);return}
-      const remembered=musicRead(':lastQueue:'+d.id,null),g=universal();
-      if(remembered===g?.entity_id&&!musicActive(g)&&g.entity_id!==t.entity_id&&ownId()){
-        const q=await get(g.entity_id);
-        if(q?.current_item||q?.items>0){await prepare(g,[ownId()]);await service('media_play',g.entity_id);return}
-      }
-      noQueue=true;
-    });
-    if(noQueue&&own()){tell('Nessuna coda di Music Assistant da riprendere. Usa Spotify per la tua sessione.');}
-  }
-  function sync(initialSync=false){if(!initialSync&&!own())return;const t=control(),attrs=t?.attributes||{},sig=JSON.stringify([audioSignature(t),attrs.media_title,attrs.media_artist,attrs.shuffle,attrs.repeat]);q('light-state').textContent=mediaDescription(t||s);if(sig!==lastSig){lastSig=sig;const hero=mediaHero(d,t),cover=musicCover(attrs.media_image_url||attrs.entity_picture);if(cover){const img=el('img');img.className='music-now-cover';img.src=cover;img.alt='Copertina';img.referrerPolicy='no-referrer';img.onerror=()=>img.replaceWith(panelFigurine(d));hero.firstChild.replaceWith(img)}head.replaceChildren(hero);const row=el('div',undefined,'media-controls');const add=(glyph,label,act,bit,cls='',args={})=>{if(feature(t,bit))row.append(mediaIcon(glyph,label,()=>command(control(),act,args),cls))};add('previous','Brano precedente','media_previous_track',16);if(['playing','buffering'].includes(t?.state))add('pause','Pausa','media_pause',1,'main-play');else if(feature(t,16384))row.append(mediaIcon('play','Riproduci',()=>void resumePlayback(),'main-play'));add('next','Brano successivo','media_next_track',32);head.append(row)}if(musicActive(t)&&attrs.media_title&&musicIsMA(t,info)){const ids=musicGroupEntity(t)?musicMembers(t):[t.entity_id];for(const {o,t:player} of options())if(ids.includes(player?.entity_id)&&musicRead(':lastQueue:'+o.id,null)!==t.entity_id)musicWrite(':lastQueue:'+o.id,t.entity_id)}updateSeek();drawGroups();drawVolumes()}
-  box.audioSync=sync;
-  function play(item){if(!info)return;const x=musicSpotifyUri(item.uri);if(!x&&!item.library)return;void transaction(async()=>{const id=ownId();let g=universal(),target;const otherGroup=musicActive(g)&&!musicMembers(g).includes(id);let desired=otherGroup?[id]:musicActive(g)?musicMembers(g):(chosen??initial());if(!desired.length&&id)desired=[id];if(!desired.length)throw Error('Questo altoparlante non è disponibile.');const terrace=options().some(({o,t})=>musicTerrace(o)&&desired.includes(t?.entity_id));if(!musicActive(g))g=musicUniversal(info,terrace);const snapshot=captureVolumes(desired,desired.filter(id=>!musicActive(states.get(id))&&!activeIds().includes(id)));await preserveVolumes(snapshot);if(otherGroup||desired.length===1&&!musicActive(g)&&(terrace||!(musicSyncGroup(g)&&feature(g,524288)))){target=states.get(desired[0])}else{target=validGroup(terrace);await prepare(target,desired)}if(!mediaReady(target))throw Error('Altoparlante non disponibile.');tell('Avvio '+item.title+'…');await musicPlayItem(target.entity_id,item,info,guard);if(target.entity_id===g?.entity_id)await joinAfterPlayback(target,desired);else await waitGroup(target.entity_id,t=>t.state==='playing'&& (!!t.attributes?.media_title||!!t.attributes?.media_content_id)&&(!x||item.type!=='track'||item.fromLink||musicSpotifyUri(t.attributes?.media_content_id)?.id===x.id||norm(t.attributes?.media_title)===norm(item.title)));await preserveVolumes(snapshot);tell('');collapseResults();const old=musicRead(':recent',[]),recent=Array.isArray(old)?old:[];musicWrite(':recent',[{title:item.title,uri:item.uri,type:item.type,maUri:item.maUri,originalUri:item.originalUri,artist:item.artist,image:musicCover(item.image),library:!!item.library},...recent.filter(v=>v.uri!==item.uri)].slice(0,20));chosen=null;musicCache.clear();if(own()&&quickLibrary.open)void loadLibrary()})}
-  const spotifyButton=btn('Apri Spotify',()=>void openSpotify(),'media-app music-spotify-launch'),spotifyNote=el('p','','media-note');
-  const spotifyLink=el('a','Apri Spotify ↗','media-quiet');spotifyLink.href='https://open.spotify.com/';spotifyLink.target='_blank';spotifyLink.rel='noopener noreferrer';spotifyLink.hidden=true;
-  const spotifyHelp=el('a','Configura Spotify Connect','media-quiet');spotifyHelp.href='https://www.music-assistant.io/plugins/spotify-connect/';spotifyHelp.target='_blank';spotifyHelp.rel='noopener noreferrer';spotifyHelp.hidden=true;
-  const spotifyAccountHelp=el('a','Collega Spotify a Home Assistant','media-quiet');spotifyAccountHelp.href='https://www.home-assistant.io/integrations/spotify/';spotifyAccountHelp.target='_blank';spotifyAccountHelp.rel='noopener noreferrer';spotifyAccountHelp.hidden=true;
-  libraryPane.append(el('div','♫ Cosa ascoltiamo?','music-bubble compact'),spotifyButton,spotifyNote,spotifyLink,spotifyHelp,spotifyAccountHelp,quickLibrary);
-  quickLibrary.addEventListener('toggle',()=>{if(quickLibrary.open&&info)void loadLibrary()});
-  async function openSpotify(){
-    if(!own()||!info||pending||busy||toggleWanted.size||volumeJobs.size||volumeWanted.size){spotifyNote.textContent='Attendi la conferma degli altoparlanti e riprova.';return}
-    spotifyButton.disabled=true;spotifyLink.hidden=true;spotifyHelp.hidden=true;spotifyAccountHelp.hidden=true;spotifyNote.textContent='Collegamento all’altoparlante…';
-    let confirmed=false,firstConnection='',accountMissing=false,targetName='';
-    const connectSource=t=>feature(t,2048)&&Array.isArray(t.attributes?.source_list)?t.attributes.source_list.find(v=>/^spotify(?: connect)?(?:\s*\(.*\))?$/i.test(v)):null;
-    try{
-      await transaction(async()=>{
-        const g=universal(),id=ownId();if(!id)throw Error('Altoparlante non disponibile.');
-        let target=musicActive(g)&&musicMembers(g).includes(id)?g:states.get(id);
-        if(!mediaReady(target))throw Error('Altoparlante non disponibile.');
-        // Keep one stable Spotify Connect session for the dynamic universal group, whose
-        // physical outputs must exactly match the room selection before Spotify opens.
-        if(!musicActive(g)){
-          const desired=chosen?.includes(id)?chosen:[id],groups=musicGroups(info);
-          const candidate=groups.legacy&&connectSource(groups.legacy)&&feature(groups.legacy,524288)?groups.legacy:null;
-          if(candidate){await prepare(candidate,desired);target=states.get(candidate.entity_id)||candidate;}
-          else if(desired.length>1)throw Error('Attiva Spotify Connect sul gruppo universale Multiroom My Home.');
-        }
-        targetName=musicGroupEntity(target)?options().filter(x=>musicMembers(target).includes(x.t?.entity_id)).map(x=>x.o.name).join(' + ')||musicName(target):d.name;
-        const source=connectSource(target),accounts=musicSpotifyAccounts(info),saved=musicRead(':account',null);
-        account=accounts.find(a=>a.entity_id===saved)||(accounts.length===1?accounts[0]:null);
-        accountMissing=!account;
-        const aliases=musicGroupEntity(target)?musicNames(target):[...musicAliases(d,target),...musicNames(target)];
-        const key=v=>musicAliasKey(String(v).replace(/^Music Assistant\s*[|:-]\s*/i,''));
-        async function transfer(){
-          if(!account)return false;
-          const a=await readPlayer(account.entity_id),matches=(a.attributes?.source_list||[]).filter(v=>aliases.includes(key(v)));
-          if(!feature(a,2048)||matches.length!==1)return false;
-          if(a.attributes?.source!==matches[0]){
-            await service('select_source',a.entity_id,{source:matches[0]});
-            try{await musicCommand('homeassistant','update_entity',{entity_id:a.entity_id})}catch(e){if(/HTTP (401|403)/.test(e.message))throw e}
-          }
-          await waitGroup(a.entity_id,t=>t.attributes?.source===matches[0]);
-          return true;
-        }
-        try{confirmed=await transfer()}catch(e){if(/HTTP (401|403)/.test(e.message))throw e}
-        if(!confirmed&&source){
-          try{
-            if(target.attributes?.source!==source){await service('select_source',target.entity_id,{source});await waitGroup(target.entity_id,t=>t.attributes?.source===source)}
-            if(account)try{await musicCommand('homeassistant','update_entity',{entity_id:account.entity_id});confirmed=await transfer()}catch(e){if(/HTTP (401|403)/.test(e.message))throw e}
-          }catch(e){if(/HTTP (401|403)/.test(e.message))throw e}
-        }
-        if(!confirmed){
-          const fresh=await readPlayer(target.entity_id);
-          // A real active Spotify Connect session can be opened; an idle selected source is not proof.
-          if(source&&fresh.attributes?.source===source&&['playing','buffering'].includes(fresh.state)&&fresh.attributes?.media_title)confirmed=true;
-        }
-        if(!confirmed)firstConnection=source?(source.match(/\((.+)\)$/)?.[1]||musicName(target))+' | Music Assistant':musicName(target);
-        spotifyNote.textContent=confirmed?'Spotify: '+targetName+'.':'Destinazione non ancora confermata: «'+firstConnection+'». '+(accountMissing?'Collega l’account Spotify a Home Assistant per la selezione automatica.':'Seleziona questo dispositivo una prima volta in Spotify.');
-      });
-    }finally{
-      spotifyButton.disabled=false;
-      if(own()){
-        if(confirmed)window.location.assign(spotifyLink.href);
-        else if(firstConnection){spotifyLink.textContent='Apri Spotify per collegare '+targetName+' ↗';spotifyLink.hidden=false;spotifyHelp.hidden=false;spotifyAccountHelp.hidden=!accountMissing;}
-        else{spotifyNote.textContent=statusLine.textContent||'Spotify Connect non ancora disponibile.';spotifyHelp.hidden=false;spotifyAccountHelp.hidden=!accountMissing;}
-      }
-    }
-  }
-  const categories={playlists:['Playlist','current_user_playlists','playlist'],favorite:['Preferiti','current_user_saved_tracks','track'],recent:['Ultimi ascolti','current_user_recently_played','track']},sections={};
-  items.append(el('div','Cerca nella musica','music-bubble compact'));
-  for(const [id,[label]] of Object.entries(categories)){const sec=el('section',undefined,'music-shelf'),heading=el('div',undefined,'music-shelf-title'),title=el('strong',label),row=el('div',undefined,'music-shelf-row'),more=btn('Vedi tutti',()=>{row.classList.toggle('expanded');more.textContent=row.classList.contains('expanded')?'Mostra meno':'Vedi tutti'},'media-quiet');title.prepend(shIcon(id));more.hidden=true;heading.append(title,more);sec.append(heading,row);items.append(sec);sections[id]={row,more}}
-  function renderItems(which,list){const {row,more}=sections[which];row.replaceChildren();const unique=[...new Map(list.filter(v=>v?.title&&v?.uri).map(v=>[v.uri,v])).values()].slice(0,100);for(const item of unique){let icon=shIcon(item.type==='playlist'?'playlists':'track');const cover=musicCover(item.image);if(cover){const img=el('img');img.src=cover;img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';img.onerror=()=>img.replaceWith(shIcon(item.type==='playlist'?'playlists':'track'));icon=img}row.append(musicCard(icon,item.title,'',()=>play(item)))}more.hidden=unique.length<=4;if(!unique.length)row.append(el('p',which==='recent'?'Ancora nessun ascolto':'Nessun elemento disponibile','media-note'))}
-  const fromLibrary=musicResult;
-  async function loadTab(which,seq){const [,category,type]=categories[which],{row}=sections[which];row.replaceChildren(el('p','Caricamento…','media-note'));let list=[],ok=false;const entries=[...new Set(Object.values(info?.entries||{}).filter(Boolean))],entry=info?.entries[ownId()]||(entries.length===1?entries[0]:null);const key=musicAccountKey()+':v111:'+(entry||account?.entity_id||'')+':'+which,cached=musicCache.get(key);if(cached&&Date.now()-cached.time<120000){renderItems(which,cached.list);return}
-    if(account){try{const result=await musicBrowse(account.entity_id,category);list=(result?.children||[]).flatMap(x=>{const u=musicSpotifyUri(x.media_content_id);return u?[{title:x.title,uri:u.uri,type:u.type,image:x.thumbnail}]:[]});ok=true}catch{}}
-    if(!list.length&&entry&&info.services.get_library&&which!=='recent'){try{const response=await api('/api/services/music_assistant/get_library?return_response',{config_entry_id:entry,media_type:type,limit:100,...(which==='favorite'?{favorite:true}:{})});const raw=response.service_response?.items||[];list=raw.map(x=>fromLibrary(x,type)).filter(Boolean);ok=true}catch{}}
-    if(which==='recent'&&!list.length){const recent=musicRead(':recent',[]);list=Array.isArray(recent)?recent.filter(x=>musicSpotifyUri(x.uri)||x.library):[];ok=true}
-    if(!own()||seq!==request)return;if(ok){musicCache.set(key,{time:Date.now(),list});renderItems(which,list)}else row.replaceChildren(btn('Riprova',()=>void loadLibrary(),'media-quiet'));
-  }
-  function loadLibrary(){const seq=++request;return Promise.all(Object.keys(categories).map(id=>loadTab(id,seq)))}
-  // A single optional search field; no provider, account, or grouping configuration.
-  const finder=el('div',undefined,'music-find'),input=el('input');input.placeholder='Cerca musica o incolla un link Spotify';input.setAttribute('aria-label','Cerca musica');const results=el('div',undefined,'music-shelf-row expanded'),resultsWrap=el('div',undefined,'music-search-results'),resultToggle=btn('Risultati ▾',()=>setResultsOpen(resultsWrap.hidden),'music-search-toggle');
-  resultToggle.hidden=true;resultsWrap.hidden=true;resultsWrap.append(results);
-  function setResultsOpen(open){resultsWrap.hidden=!open;resultToggle.setAttribute('aria-expanded',String(open));resultToggle.textContent=(open?'Nascondi risultati ▴':'Mostra risultati ▾')+(input.value.trim()?' · '+input.value.trim():'')}
-  function collapseResults(){if(!resultToggle.hidden)setResultsOpen(false)}
-  finder.append(input,btn('Cerca',()=>void search(),'media-quiet'),resultToggle,resultsWrap);items.insertBefore(finder,items.children[1]);
-  async function search(){const term=input.value.trim();if(!term||!info)return;const uri=musicSpotifyUri(term);if(uri){play({title:'Da Spotify',uri:uri.uri,type:uri.type,fromLink:true});return}resultToggle.hidden=false;setResultsOpen(true);const entry=info.entries[ownId()]||[...new Set(Object.values(info.entries))][0];if(!entry||!info.services.search){results.replaceChildren(el('p','Scegli una playlist qui sotto.','media-note'));return}results.replaceChildren(el('p','Ricerca…','media-note'));try{const response=await api('/api/services/music_assistant/search?return_response',{config_entry_id:entry,name:term,media_type:['track','playlist','album','artist'],library_only:false,limit:25});if(!own()||input.value.trim()!==term)return;const raw=response.service_response||response,list=['tracks','playlists','albums','artists'].flatMap(k=>(Array.isArray(raw[k])?raw[k]:[]).map(x=>fromLibrary(x,{tracks:'track',playlists:'playlist',albums:'album',artists:'artist'}[k])).filter(Boolean));const unique=[...new Map(list.map(x=>[x.uri,x])).values()];results.replaceChildren(...unique.map(x=>{let art=shIcon(x.type==='playlist'?'playlists':'track');const cover=musicCover(x.image);if(cover){const img=el('img');img.src=cover;img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';img.onerror=()=>img.replaceWith(shIcon('track'));art=img}return musicCard(art,x.title,x.artist||'',()=>play(x))}));if(!unique.length){const count=['tracks','playlists','albums','artists'].reduce((n,k)=>n+(Array.isArray(raw[k])?raw[k].length:0),0);results.append(el('p',count?'Nessun risultato Spotify tra i risultati ricevuti.':'Nessun risultato da Music Assistant. Verifica che Spotify sia collegato come fornitore musicale.','media-note'))}}catch{if(own())results.replaceChildren(el('p','Ricerca non disponibile.','media-note'))}}
-  input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();void search()}};
-  sync(true);if(!connected){tell('Ricollega Home Assistant per ascoltare.');return}
-  void musicInfo().then(x=>{if(!own())return;info=x;const accounts=musicSpotifyAccounts(info),saved=musicRead(':account',null);account=accounts.find(a=>a.entity_id===saved)||(accounts.length===1?accounts[0]:null);lastSig='';sync();drawGroups(true);if(quickLibrary.open)void loadLibrary()}).catch(()=>tell('Musica non disponibile. Riprova.'));
+  box.audioSync=sync;sync();
+  if(connected)void musicInfo().then(x=>{if(own()){info=x;lastSig='';sync()}}).catch(()=>tell('Collegamento altoparlanti non disponibile.'));
 }
 function robotPanel(d,s){const box=q('light-actions');q('light-name').textContent=d.name;q('light-state').textContent=deviceState(s);box.replaceChildren(figurine(d));if(!s||['unavailable','unknown'].includes(s.state))return;const row=el('div',undefined,'ha-buttons audio-transport');const f=Number(s.attributes?.supported_features)||0;const add=(label,action,bit,args={})=>{if(f&bit)row.append(btn(label,()=>run(async()=>{try{await api('/api/services/'+(robot(d)?'vacuum':'media_player')+'/'+action,{entity_id:s.entity_id,...args});await refresh()}catch(e){if(/HTTP (401|403)/.test(e.message))throw e;q('light-state').textContent='Comando non riuscito: '+e.message}})))};if(robot(d)){add('▶ Pulisci','start',8192);add('⏸ Pausa','pause',4);add('■ Stop','stop',8);add('⌂ Base','return_to_base',16);if(s.attributes?.battery_level!=null)box.append(el('p','Batteria '+s.attributes.battery_level+'%'));}box.append(row);}
 function devicePanel(d,s){if(robot(d))return robotPanel(d,s);const box=q('light-actions');box.replaceChildren();box.dataset.audioSignature=tvSignature(s,d);q('light-name').textContent=d.name;q('light-state').textContent=tvStatus(d,s);const deck=el('div',undefined,'media-deck tv-deck');deck.append(mediaHero(d,s));const awake=tvAwake(s),canWake=tvCanWake(d,s),pending=tvOps.has(d.id),row=el('div',undefined,'media-controls');const power=btn(awake?'⏻ Spegni TV':'⏻ Accendi TV',()=>tvPower(d,s),'media-app tv-power');power.disabled=awake?!feature(s,256):!canWake;row.append(power,mediaRefresh(d));deck.append(row,tvPreviewPanel(d,s));
@@ -906,7 +540,7 @@ if(awake){const sources=mediaSources(s,(state,action,args)=>tvLaunch(d,state,arg
 if(pending){for(const x of deck.querySelectorAll('button,input,select'))x.disabled=true;deck.setAttribute('aria-busy','true')}box.append(deck)}
 function choices(){const d=q('device'),e=q('entity'),dv=d.value,ev=e.value;d.replaceChildren();e.replaceChildren();for(const x of data.devices.filter(x=>x.type==='light'||audio(x)||robot(x)||tv(x)||cam(x)))d.add(new Option(x.name,x.id));e.add(new Option('Nessuna associazione manuale',''));for(const s of states.values())e.add(new Option((s.attributes?.friendly_name||s.entity_id)+' — '+(cameraState(s)?camDesc(s):media(s)?mediaDescription(s):description(s)),s.entity_id));if([...d.options].some(o=>o.value===dv))d.value=dv;if([...e.options].some(o=>o.value===ev))e.value=ev;}
 async function api(path,body){const res=await fetch(base+path,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+token,...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{}),credentials:'omit',cache:'no-store',redirect:'error',signal:AbortSignal.timeout(12000)});if(!res.ok)throw Error('HTTP '+res.status);return res.json()}
-function reset(){epoch++;musicDiscovery=null;musicResolved=null;musicCache.clear();stopCamera();tvClearFrames();tvWakeButtons=[];tvOps.clear();tvNotices.clear();upcomingCalendar=null;calendarChecked=0;token=base='';states.clear();environmental=[];connected=false;q('token').value='';if(q('light-dialog').open)q('light-dialog').close();paint();}
+function reset(){epoch++;musicDiscovery=null;musicResolved=null;stopCamera();tvClearFrames();tvWakeButtons=[];tvOps.clear();tvNotices.clear();upcomingCalendar=null;calendarChecked=0;token=base='';states.clear();environmental=[];connected=false;q('token').value='';if(q('light-dialog').open)q('light-dialog').close();paint();}
 // Distinguish room names from generic ONVIF profile names.
 function cameraNames(s){return [norm(s.attributes?.friendly_name),norm(s.entity_id.split('.')[1])]}
 function tvCameraName(s){return cameraNames(s).some(n=>/\b(?:tv|webos|screen|schermo|capture)\b/.test(n))}
