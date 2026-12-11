@@ -233,3 +233,8 @@ Dashboard indipendente per Emanuele, progettata come PWA statica senza backend.
 ## My Home / Smart Home v109 — identificativi Spotify
 - Conserva gli identificativi originali restituiti da Music Assistant e gli ID delle mappature del provider Spotify; prova gli URI nativi prima del link pubblico. Riconosce il rifiuto `The requested media item could not be found`, applicando fallback limitati solo per errori di risoluzione e non per timeout, autenticazione o errore del lettore. Nessuna modifica al plastico, inventario, gruppo o altri moduli.
 - Test simulati degli identificativi e dei rifiuti; riproduzione sul server domestico da verificare. Ricerca e autorizzazione alla riproduzione Spotify possono essere separate.
+
+
+## Smart Home v121 — gruppo Google nativo e Sonos indipendente
+- Google Home ha creato Multiroom My Home, rilevato da Home Assistant come Google Cast Group; non utilizzare i gruppi omonimi Music Assistant. Spotify ufficiale collegato e autenticato. Rilevamento runtime delle entità Google Cast e Spotify tramite integrazioni HA; due destinazioni distinte nel popup, trasferimento solo se il nome è univoco nella source_list Spotify e conferma tramite stato effettivo. Nessuna modifica alla coda, ai membri, ai volumi o alla riproduzione automatica.
+- Verificata sul server la presenza del gruppo nativo; Spotify esponeva solo Soundbar. Sintassi e sei verifiche simulate di selezione e ambiguità riuscite. Cambio reale verso gruppo e Sonos non ancora verificabile; selettori disabilitati quando Spotify non li espone. Per modificare la composizione del gruppo usare Google Home.
