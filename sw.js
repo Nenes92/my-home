@@ -1,4 +1,4 @@
-const CACHE='my-home-v121';
+const CACHE='my-home-v122';
 const ASSETS=['./','./index.html','./manifest.webmanifest','./icon.svg','./budgeting-icon.svg','./smart-home.html','./smart-home.css','./smart-home.js','./vendor/hls.min.js','./calendar.html','./my-photos.html','./my-nas.html','./nas.js','./nas.css'];
 const root=new URL('./',self.location.href);
 const assetUrls=new Set(ASSETS.map(a=>new URL(a,root).href));
