@@ -441,11 +441,14 @@ function musicCandidate(t,d){if(!musicOutput(t))return false;const names=musicNa
 function musicNative(d,info=musicResolved){const all=[...states.values()].filter(t=>musicCandidate(t,d)&&!musicIsMA(t,info)&&(t.entity_id===d.haEntity||musicNames(t).includes(musicAliasKey(d.name))));const explicit=all.find(t=>t.entity_id===d.haEntity);if(explicit&&mediaReady(explicit))return explicit;const ready=all.filter(mediaReady);return ready.length===1?ready[0]:all.length===1?all[0]:explicit||null}
 function musicMA(d,info=musicResolved){const saved=musicRead(':players',{}),all=[...states.values()].filter(x=>musicIsMA(x,info)&&mediaReady(x)&&feature(x,512)&&musicCandidate(x,d));const eligible=all.filter(x=>!data.devices.some(o=>o.id!==d.id&&audio(o)&&saved[o.id]===x.entity_id));const own=eligible.find(x=>x.entity_id===d.haEntity)||eligible.find(x=>x.entity_id===saved[d.id]);if(own)return own;const aliases=musicAliases(d,musicNative(d,info)),matches=eligible.filter(x=>musicNames(x).some(n=>aliases.includes(n)));const typed=matches.filter(x=>String(x.attributes?.mass_player_type||'').toLowerCase()==='player');return typed.length===1?typed[0]:matches.length===1?matches[0]:null}
 function musicLive(d,info=musicResolved){const ma=musicMA(d,info),native=musicNative(d,info),rank=s=>s?.state==='playing'?3:s?.state==='buffering'?2:s?.state==='paused'?1:0;return rank(native)>rank(ma)?native:rank(ma)?ma:null}
-function musicDisplay(d,info=musicResolved){return musicLive(d,info)||musicMA(d,info)||musicNative(d,info)||linked(d)}
+function musicDisplay(d,info=musicResolved){return spotifyActiveSpeaker(d,info)||musicLive(d,info)||musicMA(d,info)||musicNative(d,info)||linked(d)}
 function displayState(d){return connected?(audio(d)?musicDisplay(d):linked(d)):null}
 const musicPhysical=d=>audio(d)&&!/\b(?:tutta la casa|multiroom my home)\b/.test(norm(d.name));
 function musicVolumeTarget(d,info=musicResolved){
-  // Never send a volume action to a virtual group or its shared queue.
+  // Spotify Connect controls only the current, uniquely matched physical destination.
+  // Never use its shared volume for other speakers or for a group.
+  const spotify=spotifyActiveSpeaker(d,info);
+  if(feature(spotify,4)&&Number.isFinite(spotify.attributes?.volume_level))return spotify;
   const native=musicNative(d,info),ma=musicMA(d,info);
   const candidates=[native,ma].filter(t=>mediaReady(t)&&!musicGroupEntity(t));
   return candidates.find(t=>feature(t,4)&&Number.isFinite(t.attributes?.volume_level))||candidates.find(t=>feature(t,4))||candidates.find(t=>feature(t,8)||feature(t,1024))||null;
@@ -469,7 +472,19 @@ function nativeCastGroup(info=musicResolved){
 }
 function nativeSpotify(info=musicResolved){
   const found=(info?.spotify||[]).map(id=>states.get(id)).filter(t=>feature(t,2048)&&!musicIsMA(t,info));
-  return found.length===1?found[0]:null;
+  if(found.length===1)return found[0];
+  if(found.length>1)return null;
+  // Known HA Spotify entity, also available before integration discovery completes.
+  const known=states.get('media_player.spotify_emanuele_longheu');
+  return feature(known,2048)&&!musicIsMA(known,info)?known:null;
+}
+function spotifyActiveSpeaker(d,info=musicResolved){
+  const sp=nativeSpotify(info);
+  if(!sp||!musicPhysical(d)||!['playing','buffering','paused'].includes(sp.state))return null;
+  const source=musicAliasKey(sp.attributes?.source);
+  if(!source)return null;
+  const matches=data.devices.filter(o=>musicPhysical(o)&&musicAliases(o,musicNative(o,info)).includes(source));
+  return matches.length===1&&matches[0].id===d.id?sp:null;
 }
 function nativeSpotifyDestination(spotify,name){
   const list=Array.isArray(spotify?.attributes?.source_list)?spotify.attributes.source_list:[];
@@ -504,19 +519,25 @@ function audioPanel(d,s){
   launch.style.cssText='display:flex;align-items:center;justify-content:center;border-radius:12px;text-decoration:none;padding:10px;box-sizing:border-box';
   statusLine.setAttribute('role','status');
   const modes=el('div',undefined,'music-grid group-grid');
-  deck.append(launch,el('p','Avvia Spotify come sempre. Usa le figurine per cambiare destinazione oppure aggiungere e rimuovere diffusori compatibili durante l’ascolto.','media-note'),el('div','♫ Sposta Spotify','music-bubble compact'),modes,group,statusLine,el('div','♫ Volumi indipendenti','music-bubble compact'),mixer);
+  deck.append(launch,el('p','Avvia Spotify come sempre. Usa le figurine per cambiare destinazione e i cursori per regolare i volumi disponibili.','media-note'),el('div','♫ Sposta Spotify','music-bubble compact'),modes,group,statusLine,el('div','♫ Volumi indipendenti','music-bubble compact'),mixer);
   group.append(el('div','♫ Aggiungi o rimuovi','music-bubble compact'),grid);box.append(deck);
   const own=()=>q('light-dialog').open&&activeId===d.id&&epoch===current&&deck.isConnected;
   let info=musicResolved,lastSig='',modeSig='',notice='',noticeUntil=0,switching=false,routing=false;
   const rows=new Map();
-  const options=()=>data.devices.filter(musicPhysical).map(o=>({o,t:musicNative(o,info),target:musicVolumeTarget(o,info),mute:musicMuteTarget(o,info)}));
+  const options=()=>data.devices.filter(musicPhysical).map(o=>({o,t:musicDisplay(o,info),target:musicVolumeTarget(o,info),mute:musicMuteTarget(o,info)}));
   const tell=(message)=>{notice=message;noticeUntil=Date.now()+14000;sync()};
   const guard=()=>{if(current!==epoch||!connected)throw Error('Connessione non disponibile.')};
   async function readPlayer(id){guard();const t=await api('/api/states/'+encodeURIComponent(id));guard();if(t?.entity_id!==id)throw Error('Lettore non disponibile.');states.set(id,t);return t}
   async function volume(o,target,action,args){
     if(!own()||!connected)return;const row=rows.get(o.id);if(!row||row.sending)return;
     if(routing||switching)return;row.sending=true;
-    try{guard();if(musicVolumeTarget(o,info)?.entity_id!==target.entity_id)throw Error('Altoparlante non disponibile.');
+    try{guard();
+      const sp=nativeSpotify(info);
+      if(sp?.entity_id===target.entity_id){
+        await readPlayer(target.entity_id);
+        if(spotifyActiveSpeaker(o,info)?.entity_id!==target.entity_id)throw Error('Spotify ha cambiato destinazione. Riprova sul diffusore attuale.');
+      }
+      if(musicVolumeTarget(o,info)?.entity_id!==target.entity_id)throw Error('Altoparlante non disponibile.');
       await musicCommand('media_player',action,{entity_id:target.entity_id,...args});
       await readPlayer(target.entity_id);
     }catch(e){tell(o.name+': '+e.message)}finally{row.sending=false;sync()}
@@ -587,17 +608,18 @@ function audioPanel(d,s){
     const opts=options(),playing=opts.filter(x=>musicCasaPlaying(x.t));
     const cast=nativeCastGroup(info),sp=nativeSpotify(info),g=musicDynamicSession(info),members=musicMembers(g);
     q('light-state').textContent=g?'In ascolto · '+musicName(g):musicCasaPlaying(cast)?'In ascolto · Multiroom My Home':playing.length?'In ascolto · '+playing.map(x=>x.o.name).join(', '):'Scegli dove ascoltare in Spotify';
-    const choices=opts.map(x=>({name:x.o.name,source:spotifySpeakerSource(sp,x.o,info),icon:panelFigurine(x.o)}));
-    if(cast)choices.push({name:'Multiroom My Home',source:nativeSpotifyDestination(sp,'Multiroom My Home'),icon:'🏠'});
-    const ms=JSON.stringify([switching,routing,sp?.attributes?.source,choices.map(x=>[x.name,x.source])]);
+    const choices=opts.map(x=>({name:x.o.name,source:spotifySpeakerSource(sp,x.o,info),selected:!!spotifyActiveSpeaker(x.o,info),icon:panelFigurine(x.o)}));
+    if(cast)choices.push({name:'Multiroom My Home',source:nativeSpotifyDestination(sp,'Multiroom My Home'),selected:norm(sp?.attributes?.source)==='multiroom my home',icon:'🏠'});
+    const ms=JSON.stringify([switching,routing,sp?.attributes?.source,choices.map(x=>[x.name,x.source,x.selected])]);
     if(ms!==modeSig){modeSig=ms;modes.replaceChildren();for(const x of choices){
-      const selected=!!x.source&&sp?.attributes?.source===x.source;
+      const selected=x.selected||!!x.source&&sp?.attributes?.source===x.source;
       const card=x.source?musicCard(x.icon,x.name,selected?'Destinazione attuale':'Sposta qui',()=>void switchSpotify(x.source)):el('div',undefined,'music-card sh-icon-button');
-      if(!x.source)card.append(typeof x.icon==='string'?shIcon('house'):x.icon,el('strong',x.name),el('small','Non esposto da Spotify'));
+      if(!x.source)card.append(typeof x.icon==='string'?shIcon('house'):x.icon,el('strong',x.name),el('small',selected?'Destinazione attuale':'Non esposto da Spotify'));
       else card.disabled=switching||routing;
       card.classList.toggle('speaker-live',selected);modes.append(card);
     }}
-    statusLine.textContent=Date.now()<noticeUntil&&notice?notice:!connected?'Home Assistant non collegato.':g?'Tocca una figurina per aggiungere o rimuovere. Usa «Solo qui» per spostare l’audio.': 'Per spostare Spotify usa una destinazione disponibile. Per aggiungere più casse dall’app è necessaria una sessione su un gruppo dinamico Music Assistant; il gruppo Google nativo non è modificabile da qui.';
+    group.hidden=!g;
+    statusLine.textContent=Date.now()<noticeUntil&&notice?notice:!connected?'Home Assistant non collegato.':g?'Tocca una figurina per aggiungere o rimuovere. Usa «Solo qui» per spostare l’audio.':'Per aggiungere o rimuovere diffusori da un gruppo Google Cast, usa i controlli del gruppo in Google Home. Le destinazioni non esposte da Spotify vanno selezionate in Spotify.';
     const sig=JSON.stringify([g?.entity_id,members,routing,switching,opts.map(x=>[x.o.id,x.t?.state,x.target?.attributes?.is_volume_muted,spotifySpeakerSource(sp,x.o,info),musicRouteTarget(x.o,g,info)?.entity_id,connected])]);
     if(sig!==lastSig){lastSig=sig;grid.replaceChildren();for(const {o,t,target} of opts){
       const route=musicRouteTarget(o,g,info),on=!!route&&members.includes(route.entity_id),source=spotifySpeakerSource(sp,o,info),can=connected&&!!(route||source);
