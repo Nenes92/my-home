@@ -248,3 +248,6 @@ Dashboard indipendente per Emanuele, progettata come PWA statica senza backend.
 - Destinazioni Spotify individuali rilevate per nome univoco dalle sorgenti realmente esposte; selezione e verifica lato HA, senza riavviare la coda. Controllo volume separato dalla selezione.
 - Aggiunta/rimozione e Solo qui disponibili esclusivamente su una sessione MA dedicata attiva che espone membership e raggruppamento; verifica dei membri a ogni comando, aggiunta prima della rimozione, nessun intervento su gruppi estranei. Google Cast nativo non viene modificato; nessun nuovo gruppo permanente, credenziale o configurazione server.
 - Limite: per comandare più diffusori eterogenei occorre configurare e verificare sul server un gruppo dinamico MA compatibile con Spotify Connect. Non è garantito per le sessioni Spotify native. Test sintattico effettuato; test live non disponibile in questa sessione.
+
+## Smart Home v124 — zoom telecamere
+- Zoom digitale da 1× a 4× con due dita o pulsanti nel riquadro di ogni telecamera. Trascinamento durante lo zoom e ripristino a 1×. L'ingrandimento si applica al video, al flusso MJPEG e alle anteprime, e si azzera riaprendo il riquadro. Test tattile su Android da verificare.
