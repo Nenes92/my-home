@@ -251,3 +251,7 @@ Dashboard indipendente per Emanuele, progettata come PWA statica senza backend.
 
 ## Smart Home v124 — zoom telecamere
 - Zoom digitale da 1× a 4× con due dita o pulsanti nel riquadro di ogni telecamera. Trascinamento durante lo zoom e ripristino a 1×. L'ingrandimento si applica al video, al flusso MJPEG e alle anteprime, e si azzera riaprendo il riquadro. Test tattile su Android da verificare.
+
+
+## Smart Home v128 — controlli musicali e gruppi Cast
+- Mantiene invariato il payload Spotcast v127 e il percorso Sonos già funzionante. Controlli precedente, pausa/riproduci, successivo e stop (pausa se non supportato) sulla destinazione effettiva, soltanto con funzioni HA disponibili. Priorità alla riproduzione fisica rispetto alla sorgente Spotify ritardata. Muto separato dal controllo volume, con fallback a volume zero e ripristino quando disponibile. Verifiche degli stati in parallelo e attese più brevi. Rilevamento dei gruppi Google Cast già configurati; non crea gruppi dinamici né modifica Home Assistant. Test reali da confermare.
