@@ -262,3 +262,6 @@ Dashboard indipendente per Emanuele, progettata come PWA statica senza backend.
 
 ## Smart Home v141 — scorciatoia TV
 - Nella striscia di Smart Home, sostituito «Offline» con la figurina TV e lo stato reale quando disponibile. Tocco su TV usa lo stesso dispositivo fisso e lo stesso haOpen del plastico; nessuna duplicazione dei comandi, nessuna accensione automatica. Se non c’è un TV univoco, selettore dei televisori. Il riepilogo interno mantiene i dati esistenti per compatibilità. Cache PWA v141; test simulati di selezione e stato, sintassi verificata; prova sul telefono da confermare.
+
+## Smart Home v142 — ordine scorciatoie e fallback Wake-on-LAN
+- Barra: Luci, Audio, TV, Robot. Collegamenti e comandi invariati. Al mancato risveglio della TV dopo il primo pacchetto, usa la seconda interfaccia WoL configurata univocamente (Wi-Fi/Ethernet), se disponibile; altrimenti ripete il metodo precedente. Il primo tentativo Wi-Fi già verificato resta prioritario; nessuna accensione automatica, nessun cambio a HA, MAC o rete. Verifica stato effettivo prima di inviare sorgenti. Il fallback non può riattivare un adattatore che non riceve pacchetti in standby profondo; verificare impostazioni di rete, Always Ready e prova diretta dopo LED rosso. Test simulati e sintassi; verifica TV reale necessaria. Cache v142.
