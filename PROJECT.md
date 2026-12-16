@@ -255,3 +255,7 @@ Dashboard indipendente per Emanuele, progettata come PWA statica senza backend.
 
 ## Smart Home v128 — controlli musicali e gruppi Cast
 - Mantiene invariato il payload Spotcast v127 e il percorso Sonos già funzionante. Controlli precedente, pausa/riproduci, successivo e stop (pausa se non supportato) sulla destinazione effettiva, soltanto con funzioni HA disponibili. Priorità alla riproduzione fisica rispetto alla sorgente Spotify ritardata. Muto separato dal controllo volume, con fallback a volume zero e ripristino quando disponibile. Verifiche degli stati in parallelo e attese più brevi. Rilevamento dei gruppi Google Cast già configurati; non crea gruppi dinamici né modifica Home Assistant. Test reali da confermare.
+
+## My Home v140 — dashboard più essenziale
+- Rimossa la sezione «Casa in diretta» dalla dashboard, inclusi contatori, meteo, presenza e scorciatoie del riquadro. My NAS e tutte le schede app restano invariati. Conservati aggiornamento dei riepiloghi e appuntamento/turno del calendario; nessuna modifica a Smart Home o ai dati delle app.
+- Cache PWA v140; verifica sintattica e simulazione dei riepiloghi, aggiornamento sul dispositivo Android da confermare.
