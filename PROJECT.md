@@ -286,3 +286,6 @@ Dashboard indipendente per Emanuele, progettata come PWA statica senza backend.
 ## Smart Home v147 — app dei produttori preimpostate
 - Preimpostati SmartThings per frigo e forno, AEG per la lavatrice (pacchetto Android ufficiale com.electrolux.oneapp.android.aeg) e Roborock per Mappa. La lavastoviglie resta configurabile senza produttore presunto. Rimossa la cappa dalla sezione e dalla scelta, per ora; nessun dato esistente cancellato. Quattro figurine in una riga. I collegamenti già salvati mantengono priorità sui valori predefiniti.
 - Per aprire la scheda Samsung specifica serve il suo ID SmartThings; per AEG e Roborock resta disponibile l'apertura app via dispositivo Companion esplicitamente selezionato e link diretto opzionale. Nessun comando agli elettrodomestici e nessuna modifica al plastico. Cache PWA v147. Verifica Android reale ancora necessaria.
+
+## Smart Home v148 — solo elettrodomestici connessi
+- Rimossa anche la lavastoviglie dalle scorciatoie e dal configuratore perché non smart. Rimangono frigo, forno e lavatrice su tre colonne; Mappa RoboJack invariata. Conservato il plastico, inclusa la rappresentazione fisica della lavastoviglie. Cache PWA v148.
