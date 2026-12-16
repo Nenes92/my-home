@@ -259,3 +259,6 @@ Dashboard indipendente per Emanuele, progettata come PWA statica senza backend.
 ## My Home v140 — dashboard più essenziale
 - Rimossa la sezione «Casa in diretta» dalla dashboard, inclusi contatori, meteo, presenza e scorciatoie del riquadro. My NAS e tutte le schede app restano invariati. Conservati aggiornamento dei riepiloghi e appuntamento/turno del calendario; nessuna modifica a Smart Home o ai dati delle app.
 - Cache PWA v140; verifica sintattica e simulazione dei riepiloghi, aggiornamento sul dispositivo Android da confermare.
+
+## Smart Home v141 — scorciatoia TV
+- Nella striscia di Smart Home, sostituito «Offline» con la figurina TV e lo stato reale quando disponibile. Tocco su TV usa lo stesso dispositivo fisso e lo stesso haOpen del plastico; nessuna duplicazione dei comandi, nessuna accensione automatica. Se non c’è un TV univoco, selettore dei televisori. Il riepilogo interno mantiene i dati esistenti per compatibilità. Cache PWA v141; test simulati di selezione e stato, sintassi verificata; prova sul telefono da confermare.
