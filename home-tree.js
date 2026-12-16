@@ -17,7 +17,7 @@
      known?.id&&known.id===get()&&Number.isInteger(known.depth)&&known.depth>=1&&known.depth<=20?known:null;
  }
  if(meta)history.replaceState({...history.state,[key]:meta},'');
- const pathnames=new Set(['smart-home.html','my-nas.html','my-photos.html','index.html',''].map(x=>new URL(x,root).pathname));
+ const pathnames=new Set(['smart-home.html','my-nas.html','my-files.html','my-photos.html','index.html',''].map(x=>new URL(x,root).pathname));
  let exiting=false;
  function returnHome(extra=0){
    if(exiting)return;

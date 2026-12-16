@@ -30,7 +30,7 @@
   }
   function updateFilesLink(c){
     const link=get('nas-files-link');if(!link)return;
-    if(c){const u=new URL(c.url);u.port='8443';link.href=u.origin+'/';set('nas-files-hint','Esplora cartelle e file')}
+    if(c){link.href='./my-files.html';set('nas-files-hint','Esplora cartelle e file')}
     else{link.href='./my-photos.html?settings=1';set('nas-files-hint','Configura il collegamento privato')}
   }
   function configChanged(){if(get('nas-status'))refresh();window.dispatchEvent(new Event('myhome-nas-config-change'))}
