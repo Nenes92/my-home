@@ -1,11 +1,11 @@
-const CACHE='my-home-v144';
-const ASSETS=['./','./index.html','./manifest.webmanifest','./icon.svg','./budgeting-icon.svg','./smart-home.html','./smart-home.css','./smart-home.js','./vendor/hls.min.js','./calendar.html','./my-photos.html','./my-nas.html','./nas.js','./nas.css'];
+const CACHE='my-home-v145';
+const ASSETS=['./','./index.html','./home-tree.js','./manifest.webmanifest','./icon.svg','./budgeting-icon.svg','./smart-home.html','./smart-home.css','./smart-home.js','./vendor/hls.min.js','./calendar.html','./my-photos.html','./my-nas.html','./nas.js','./nas.css'];
 const root=new URL('./',self.location.href);
 const assetUrls=new Set(ASSETS.map(a=>new URL(a,root).href));
 self.addEventListener('install',e=>e.waitUntil((async()=>{
   const cache=await caches.open(CACHE);
-  await cache.addAll(['./index.html','./smart-home.html'].map(a=>new Request(new URL(a,root),{cache:'reload'})));
-  await Promise.allSettled(ASSETS.filter(a=>a!=='./index.html'&&a!=='./smart-home.html').map(a=>cache.add(new Request(new URL(a,root),{cache:'reload'}))));
+  await cache.addAll(['./index.html','./smart-home.html','./home-tree.js'].map(a=>new Request(new URL(a,root),{cache:'reload'})));
+  await Promise.allSettled(ASSETS.filter(a=>a!=='./index.html'&&a!=='./smart-home.html'&&a!=='./home-tree.js').map(a=>cache.add(new Request(new URL(a,root),{cache:'reload'}))));
   await self.skipWaiting();
 })()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
