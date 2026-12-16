@@ -5,6 +5,8 @@ import time
 import json
 import hmac
 from pathlib import Path
+from urllib.parse import urlsplit
+import photos
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 ORIGIN = "https://nenes92.github.io"
@@ -46,20 +48,23 @@ def collect():
 
 class Handler(BaseHTTPRequestHandler):
     def send_json(self, status, payload):
-        data = json.dumps(payload).encode()
+        self.send_bytes(status, json.dumps(payload).encode(), "application/json")
+
+    def send_bytes(self, status, data, content_type):
         self.send_response(status)
         if self.headers.get("Origin") == ORIGIN:
             self.send_header("Access-Control-Allow-Origin", ORIGIN)
             self.send_header("Vary", "Origin")
         self.send_header("Cache-Control", "no-store")
-        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Type", content_type)
+        self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Content-Length", str(len(data)))
         self.end_headers()
         if data:
             self.wfile.write(data)
 
     def do_OPTIONS(self):
-        if self.path != "/metrics" or self.headers.get("Origin") != ORIGIN:
+        if urlsplit(self.path).path not in ("/metrics", "/photos/list", "/photos/thumb", "/photos/image") or self.headers.get("Origin") != ORIGIN:
             self.send_json(403, {})
             return
         self.send_response(204)
@@ -71,12 +76,14 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
 
     def do_GET(self):
-        if self.path != "/metrics":
+        if urlsplit(self.path).path not in ("/metrics", "/photos/list", "/photos/thumb", "/photos/image"):
             self.send_json(404, {})
         elif self.headers.get("Origin") not in (None, ORIGIN):
             self.send_json(403, {})
         elif not hmac.compare_digest(self.headers.get("Authorization", "").encode(), ("Bearer " + TOKEN).encode()):
             self.send_json(401, {})
+        elif urlsplit(self.path).path.startswith("/photos/"):
+            photos.handle(self, MOUNT)
         else:
             try:
                 self.send_json(200, collect())
@@ -91,3 +98,4 @@ if __name__ == "__main__":
     if len(TOKEN) < 32 or not TOKEN.isascii():
         raise SystemExit("Set a random MY_NAS_TOKEN (at least 32 ASCII characters).")
     ThreadingHTTPServer(("127.0.0.1", 8765), Handler).serve_forever()
+
