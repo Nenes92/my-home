@@ -289,3 +289,7 @@ Dashboard indipendente per Emanuele, progettata come PWA statica senza backend.
 
 ## Smart Home v148 — solo elettrodomestici connessi
 - Rimossa anche la lavastoviglie dalle scorciatoie e dal configuratore perché non smart. Rimangono frigo, forno e lavatrice su tre colonne; Mappa RoboJack invariata. Conservato il plastico, inclusa la rappresentazione fisica della lavastoviglie. Cache PWA v148.
+
+## Smart Home v149 — accesso immediato al robot
+- Con un solo robot nell'inventario, il tasto Robot apre direttamente il pannello già utilizzato dalla figurina RoboJack nel plastico; restano il selettore con più robot o nessuno e il comportamento di Organizza. Nessun comando inviato all'apertura. Pulsante Mappa e collegamenti esterni invariati.
+- Collaudo Android v148 dell'utente: frigo e forno configurati, apertura AEG e Roborock riuscita dopo autorizzazione Companion Mostra sopra altre app. AEG e Roborock aprono la home della rispettiva app; non è stato trovato un link pubblico documentato per aprire direttamente la specifica scheda. Cache PWA v149.
