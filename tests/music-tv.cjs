@@ -1,0 +1,23 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const html=fs.readFileSync(require('node:path').join(__dirname,'../smart-home.html'),'utf8');
+const code=html.slice(html.indexOf('const musicTvDashboardPath='),html.indexOf('function audioPanel(d,s){'));
+const norm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const log=[],t={id:'tv'},s={entity_id:'media_player.tv',state:'on'},g={entity_id:'media_player.open_space_studio',attributes:{friendly_name:'OpenSpace Studio'}},g2={entity_id:'media_player.tutta_la_casa',attributes:{friendly_name:'Tutta la casa'}},sp={entity_id:'media_player.spotify_test'};
+const ctx=vm.createContext({URL,structuredClone,norm,media:x=>/^media_player\.[a-z0-9_]+$/.test(x?.entity_id||''),musicName:x=>x.attributes?.friendly_name||x.entity_id,epoch:1,base:'https://remote.invalid',token:'not-for-tv',musicRead:(key,def)=>def,api:async()=>({internal_url:'http://192.168.10.5:8123'}),tv:()=>true,linked:()=>s,data:{devices:[t]},tvOps:new Map(),tvRemoteQueues:new Map(),tvCancelVolumeRefresh:()=>{},tvCheck:()=>{},tvRead:async()=>s,tvEnsureOn:async()=>{log.push('wake');return s},tvAwake:()=>true,tvRepaint:()=>{},musicCastGroups:()=>[g,g2],musicCommand:async(domain,action,args)=>{log.push([domain,action,args])},setTimeout:f=>f(),clearTimeout:()=>{}});
+vm.runInContext(code+"\nObject.assign(globalThis,{musicTvGroup});",ctx);
+(async()=>{
+assert(ctx.musicTvGroup({group:true,name:'Open Space Studio'}));assert(ctx.musicTvGroup({group:true,name:'OpenSpace Studio'}));assert(ctx.musicTvGroup({group:true,name:'Tutta la casa'}));assert(!ctx.musicTvGroup({group:false,name:'Open Space Studio'}));assert(!ctx.musicTvGroup({group:true,name:'Terrazzo'}));
+assert.equal(ctx.musicTvValidOrigin('http://192.168.10.5:8123/'),'http://192.168.10.5:8123');for(const url of ['javascript:alert(1)','https://u:p@h.invalid','http://h.invalid/p','https://h.invalid/?token=X','https://h.invalid/#x'])assert.equal(ctx.musicTvValidOrigin(url),'');
+const config=ctx.musicTvConfig([g,g2],sp),card=config.views[0].cards[0];assert.equal(config.views[0].type,'panel');assert(card.content.includes('state_attr'));assert(card.content.includes('entity_picture'));assert(card.content.includes('| e'));assert(!JSON.stringify(config).includes(ctx.token));assert.throws(()=>ctx.musicTvConfig([],sp));
+const calls=[];ctx.musicTvWs=async(type,body)=>{calls.push([type,body]);return type.endsWith('/list')?[]:null};
+await ctx.musicTvEnsureDashboard([g,g2],sp);assert.deepEqual(calls.map(x=>x[0]),['lovelace/dashboards/list','lovelace/dashboards/create','lovelace/config/save']);assert.equal(calls[1][1].require_admin,false);assert.equal(calls[2][1].url_path,'my-home-tv-musica');
+calls.length=0;ctx.musicTvWs=async(type,body)=>{calls.push([type,body]);return type.endsWith('/list')?[{url_path:'my-home-tv-musica',title:'My Home · Musica TV',mode:'storage'}]:config};await ctx.musicTvEnsureDashboard([g2,g],sp);assert.deepEqual(calls.map(x=>x[0]),['lovelace/dashboards/list','lovelace/config']);
+ctx.musicTvWs=async()=>[{url_path:'my-home-tv-musica',title:'Other'}];await assert.rejects(ctx.musicTvEnsureDashboard([g],sp),/occupato/);
+ctx.musicTvEnsureDashboard=async()=>{log.push('dashboard')};
+assert.equal(await ctx.musicTvPrepare({group:false,name:'Soundbar'},null,sp,()=>{}),'');assert.equal(log.length,0);
+const x={group:true,name:'OpenSpace Studio',target:g};assert.equal(await ctx.musicTvPrepare(x,null,sp,()=>{}),'richiesta schermo TV inviata');assert.equal(log[0],'dashboard');assert.equal(log[1],'wake');assert.equal(log[2][0],'webostv');assert.equal(log[2][2].payload.target,'http://192.168.10.5:8123/my-home-tv-musica/ascolto');assert(!JSON.stringify(log).includes(ctx.token));assert.equal(ctx.tvOps.size,0);
+ctx.tvEnsureOn=async()=>{throw Error('offline')};assert.match(await ctx.musicTvPrepare(x,null,sp,()=>{}),/Schermo TV non confermato: offline/);assert.equal(ctx.tvOps.size,0);
+ctx.musicRead=(key,def)=>key.endsWith('tv-enabled')?false:def;assert.equal(await ctx.musicTvPrepare(x,null,sp,()=>{}),'');
+assert(html.indexOf('await musicTvPrepare(x,info,sp,tell)')<html.indexOf("await musicCommand('spotcast','transfer_playback'"));
+console.log('music-tv: gruppo, URL, dashboard, collisione, ordine, fallback, toggle e sicurezza OK');
+})().catch(e=>{console.error(e);process.exitCode=1});
