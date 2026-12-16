@@ -28,10 +28,15 @@
     set('nas-last',m?(status==='Online'?'Rilevato: ':'Ultimo dato: ')+new Date(m.sampledAt*1000).toLocaleString('it-IT'):status==='Da configurare'?'Collega il monitor privato dello ZenBook.':'Nessun dato attuale: verifica Tailscale e il monitor.');
     const temp=get('nas-temperature');if(temp)temp.dataset.heat=m&&number(m.temperature)?m.temperature>=85?'hot':m.temperature>=75?'warm':'normal':'';
   }
+  function updateFilesLink(c){
+    const link=get('nas-files-link');if(!link)return;
+    if(c){const u=new URL(c.url);u.port='8443';link.href=u.origin+'/';set('nas-files-hint','Esplora cartelle e file')}
+    else{link.href='./my-photos.html?settings=1';set('nas-files-hint','Configura il collegamento privato')}
+  }
   function configChanged(){if(get('nas-status'))refresh();window.dispatchEvent(new Event('myhome-nas-config-change'))}
   let sequence=0;
   async function refresh(){
-    const id=++sequence,c=config();
+    const id=++sequence,c=config();updateFilesLink(c);
     if(!c){render('Da configurare',null);return}
     render('Aggiornamento…',cached(c));
     const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),6000);
