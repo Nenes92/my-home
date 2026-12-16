@@ -265,3 +265,6 @@ Dashboard indipendente per Emanuele, progettata come PWA statica senza backend.
 
 ## Smart Home v142 — ordine scorciatoie e fallback Wake-on-LAN
 - Barra: Luci, Audio, TV, Robot. Collegamenti e comandi invariati. Al mancato risveglio della TV dopo il primo pacchetto, usa la seconda interfaccia WoL configurata univocamente (Wi-Fi/Ethernet), se disponibile; altrimenti ripete il metodo precedente. Il primo tentativo Wi-Fi già verificato resta prioritario; nessuna accensione automatica, nessun cambio a HA, MAC o rete. Verifica stato effettivo prima di inviare sorgenti. Il fallback non può riattivare un adattatore che non riceve pacchetti in standby profondo; verificare impostazioni di rete, Always Ready e prova diretta dopo LED rosso. Test simulati e sintassi; verifica TV reale necessaria. Cache v142.
+
+## Smart Home v143 — selettori del plastico su due righe
+- Griglia a sinistra: Tutta la casa e Terrazzo / Open Space e Cucina; al centro, distanziati, Disimpegno e Bagno; a destra, Camera e Studio / Bagnetto e Terrazzino. Disimpegno, Bagno e Terrazzino hanno figurine più piccole senza ridurre l'accessibilità dei pulsanti. Nessuna modifica a inquadrature, comandi, dati, geometria o posizioni. Cache PWA v143. Verificati ordine, aree CSS, stato iniziale, script e test TV esistenti; browser locale non disponibile, collaudo visivo Android da confermare.
