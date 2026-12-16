@@ -268,3 +268,6 @@ Dashboard indipendente per Emanuele, progettata come PWA statica senza backend.
 
 ## Smart Home v143 — selettori del plastico su due righe
 - Griglia a sinistra: Tutta la casa e Terrazzo / Open Space e Cucina; al centro, distanziati, Disimpegno e Bagno; a destra, Camera e Studio / Bagnetto e Terrazzino. Disimpegno, Bagno e Terrazzino hanno figurine più piccole senza ridurre l'accessibilità dei pulsanti. Nessuna modifica a inquadrature, comandi, dati, geometria o posizioni. Cache PWA v143. Verificati ordine, aree CSS, stato iniziale, script e test TV esistenti; browser locale non disponibile, collaudo visivo Android da confermare.
+
+## Smart Home v144 — gruppi visivi delle stanze
+- Le due quadruple sono gruppi indipendenti con sfumatura verde salvia a sinistra e azzurro-lavanda a destra; al centro, due separatori verticali leggeri delimitano Disimpegno e Bagno. Figurine di Disimpegno, Bagno e Terrazzino ridotte a 23×21 px su mobile e 26×24 px su schermi ampi, con pulsanti di almeno 44 px di altezza. Ordine, selezione, inquadrature, dati e controlli invariati; cache PWA v144. Verifica statica dei gruppi, selettori e navigazione completata; collaudo visivo Android da confermare.
