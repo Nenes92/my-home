@@ -6,7 +6,7 @@ const icons={folder:'📁',pdf:'📕',image:'🖼️',audio:'🎵',video:'🎞�
 const text=(el,v)=>el.textContent=v;
 const button=(label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;return b};
 const message=s=>text($('status'),s||'');
-function connection(){try{const c=JSON.parse(localStorage.getItem(monitor));const u=new URL(c.url);if(u.protocol!=='https:'||!u.hostname.endsWith('.ts.net')||u.username||u.password||u.pathname!=='/'||u.hash||u.search)throw Error();u.port='8443';base=u.origin+'/myhome-api';$('fallback').href=u.origin+'/';$('fallback').hidden=false;token=localStorage.getItem(key)||''}catch{base='';token=''}}
+function connection(){try{const c=JSON.parse(localStorage.getItem(monitor));const u=new URL(c.url);if(u.protocol!=='https:'||!u.hostname.endsWith('.ts.net')||u.username||u.password||u.pathname!=='/'||u.hash||u.search)throw Error();u.port='8443';base=u.origin+'/myhome-api';token=localStorage.getItem(key)||''}catch{base='';token=''}}
 function query(p){return new URLSearchParams(p).toString()}
 async function request(route,params={},options={}){if(!base||!token)throw Error('Configura il collegamento privato');const url=base+route+(Object.keys(params).length?'?'+query(params):'');const r=await fetch(url,{...options,headers:{Authorization:'Bearer '+token,...options.headers},credentials:'omit',cache:'no-store',redirect:'error'});if(!r.ok){let detail;try{detail=(await r.json()).error}catch{}throw Error(detail||('Errore '+r.status))}return r}
 const get=async(route,p)=> (await request(route,p)).json();
@@ -38,7 +38,7 @@ $('upload').onclick=()=>$('upload-input').click();
 $('upload-input').onchange=async e=>{if(busy)return;const files=[...e.target.files],parent=folder;e.target.value='';busy=true;try{for(const f of files){message('Caricamento: '+f.name);try{await request('/upload',{parent,name:f.name},{method:'PUT',body:f,headers:{'Content-Type':'application/octet-stream'}})}catch(err){alert(f.name+': '+err.message)}}await loadFolder(folder)}finally{busy=false}};
 $('download').onclick=()=>{$('actions').close();download(selected)};
 $('rename').onclick=()=>{$('actions').close();const n=prompt('Nuovo nome',selected.name);if(n&&n!==selected.name)perform({op:'rename',path:selected.path,name:n})};
-$('trash').onclick=()=>{$('actions').close();if(confirm('Spostare «'+selected.name+'» nel Cestino My NAS?'))perform({op:'trash',path:selected.path})};
+$('trash').onclick=()=>{$('actions').close();if(confirm('Spostare «'+selected.name+'» nel Cestino?'))perform({op:'trash',path:selected.path})};
 for(const op of ['move','copy'])$(op).onclick=()=>{$('actions').close();operation=op;text($('destination-title'),op==='move'?'Sposta in…':'Copia in…');$('destination').showModal();destList('')};
 $('dest-confirm').onclick=()=>{$('destination').close();perform({op:operation,path:selected.path,parent:dest})};
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).close());
