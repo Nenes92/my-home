@@ -14,6 +14,7 @@
   function config(){try{const v=JSON.parse(localStorage.getItem(key));if(typeof v.token!=='string'||v.token.length<32)return null;return {url:endpoint(v.url),token:v.token}}catch{return null}}
   function set(id,value){const el=get(id);if(el)el.textContent=value}
   function render(status,m){
+    const configLink=get('nas-config-link');if(configLink)configLink.hidden=!['Da configurare','Chiave non valida'].includes(status);
     const el=get('nas-status');if(el){el.textContent=status;el.dataset.state=status==='Online'?'online':status==='Da configurare'?'unset':'unknown'}
     const cpu=m&&number(m.cpu)&&m.cpu<=100?Math.round(m.cpu)+'%':'—';
     const temperature=m&&number(m.temperature)?Math.round(m.temperature)+' °C':'—';
@@ -27,6 +28,7 @@
     set('nas-last',m?(status==='Online'?'Rilevato: ':'Ultimo dato: ')+new Date(m.sampledAt*1000).toLocaleString('it-IT'):status==='Da configurare'?'Collega il monitor privato dello ZenBook.':'Nessun dato attuale: verifica Tailscale e il monitor.');
     const temp=get('nas-temperature');if(temp)temp.dataset.heat=m&&number(m.temperature)?m.temperature>=85?'hot':m.temperature>=75?'warm':'normal':'';
   }
+  function configChanged(){if(get('nas-status'))refresh();window.dispatchEvent(new Event('myhome-nas-config-change'))}
   let sequence=0;
   async function refresh(){
     const id=++sequence,c=config();
@@ -43,9 +45,9 @@
   }
   if(get('nas-config')){
     const stored=config();if(stored){get('nas-url').value=stored.url;get('nas-token').placeholder='Chiave già salvata'}
-    get('nas-config').addEventListener('submit',e=>{e.preventDefault();try{const url=endpoint(get('nas-url').value);const token=get('nas-token').value.trim()||((config()?.url===url)?config()?.token:'');if(!token||token.length<32||!/^[a-zA-Z0-9_-]+$/.test(token))throw Error('Inserisci la chiave privata del monitor.');if(config()?.url!==url||config()?.token!==token)localStorage.removeItem(cacheKey);localStorage.setItem(key,JSON.stringify({url,token}));get('nas-token').value='';get('nas-token').placeholder='Chiave già salvata';set('nas-message','Configurazione salvata su questo dispositivo.');refresh()}catch(e){set('nas-message',e.message)}});
-    get('nas-forget').addEventListener('click',()=>{try{localStorage.removeItem(key);localStorage.removeItem(cacheKey);get('nas-url').value='';get('nas-token').value='';get('nas-token').placeholder='Chiave privata';set('nas-message','Configurazione rimossa.');refresh()}catch{}});
-    get('nas-refresh').addEventListener('click',refresh);
+    get('nas-config').addEventListener('submit',e=>{e.preventDefault();try{const url=endpoint(get('nas-url').value);const token=get('nas-token').value.trim()||((config()?.url===url)?config()?.token:'');if(!token||token.length<32||!/^[a-zA-Z0-9_-]+$/.test(token))throw Error('Inserisci la chiave privata del monitor.');if(config()?.url!==url||config()?.token!==token)localStorage.removeItem(cacheKey);localStorage.setItem(key,JSON.stringify({url,token}));get('nas-token').value='';get('nas-token').placeholder='Chiave già salvata';set('nas-message','Configurazione salvata su questo dispositivo.');configChanged()}catch(e){set('nas-message',e.message)}});
+    get('nas-forget').addEventListener('click',()=>{if(!window.confirm('Rimuovere il collegamento su questo dispositivo anche per My NAS?'))return;try{localStorage.removeItem(key);localStorage.removeItem(cacheKey);get('nas-url').value='';get('nas-token').value='';get('nas-token').placeholder='Chiave privata';set('nas-message','Configurazione rimossa.');configChanged()}catch{}});
   }
-  if(get('nas-status')){refresh();setInterval(()=>{if(!document.hidden&&!get('dashboard')?.hidden)refresh()},10000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});window.addEventListener('storage',e=>{if(e.key===key)refresh()})}
+  get('nas-refresh')?.addEventListener('click',refresh);
+  if(get('nas-status')){refresh();setInterval(()=>{if(!document.hidden&&!get('dashboard')?.hidden)refresh()},10000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});window.addEventListener('storage',e=>{if(e.key===key||e.key===null)refresh()});window.addEventListener('pageshow',refresh)}
 })();

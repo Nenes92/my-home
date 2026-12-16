@@ -16,7 +16,7 @@ Installazione sullo ZenBook (da copia locale fidata dei tre file presenti in que
        sudo systemctl status my-nas-monitor.service --no-pager
   
 3. Verificare prima `tailscale serve status`. Se la porta HTTPS 8443 non è già utilizzata, configurarla separatamente: `sudo tailscale serve --bg --https=8443 http://127.0.0.1:8765`. Non usare Funnel, non resettare Serve e non toccare le porte di Home Assistant o Immich. Se occupata, scegliere una porta HTTPS privata supportata e libera. Verificare l'indirizzo restituito, i permessi tailnet e l'accesso HTTPS; nessun port forwarding.
-4. Leggere la chiave solo localmente sul terminale fidato (`sudo cat /etc/my-nas-monitor.env`), non inviarla in chat. Inserire in My NAS l'origine HTTPS restituita da Tailscale (inclusa porta), e la chiave dopo il segno uguale. Ripetere sul proprio telefono/tablet. Se il browser richiede accesso rete locale, concederlo soltanto per My Home.
+4. Leggere la chiave solo localmente sul terminale fidato (`sudo cat /etc/my-nas-monitor.env`), non inviarla in chat. Inserire nel collegamento privato (ingranaggio di My Photos) l'origine HTTPS restituita da Tailscale (inclusa porta), e la chiave dopo il segno uguale. Ripetere sul proprio telefono/tablet. Se il browser richiede accesso rete locale, concederlo soltanto per My Home.
 5. Verificare la risposta reale in dashboard, sia su LAN sia via Tailscale. L'assenza di risposta non dimostra lo spegnimento del server. I dati non vengono mantenuti come se fossero attuali se il monitor non risponde. Il monitor non modifica Immich, Home Assistant, la protezione termica o la configurazione dei dischi.
 
 
