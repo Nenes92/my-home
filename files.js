@@ -3,7 +3,7 @@
 const $=id=>document.getElementById(id), key='myhome.files.token.v1', monitor='myhome.nas.config.v1';
 let base='',token='',items=[],folder='',selected=null,dest='',operation='',generation=0,viewGen=0,viewItem=null,pdfPage=1,pdfPages=0,blobUrl='',busy=false;
 const viewKey='myhome.files.view.v1', viewModes=['grid','list','compact'];
-const fileArt={pdf:['rose','PDF'],image:['sky','🖼️'],audio:['violet','♪'],video:['violet','▶'],text:['sage','✎'],file:['sand','✦']};
+const fileArt={raw:['sage','RAW'],pdf:['rose','PDF'],image:['sky','🖼️'],audio:['violet','♪'],video:['violet','▶'],text:['sage','✎'],file:['sand','✦']};
 let viewMode='grid';
 try{const saved=localStorage.getItem(viewKey);if(viewModes.includes(saved))viewMode=saved}catch{}
 function artwork(f){
@@ -41,7 +41,7 @@ function makeEntry(f){
   const [tone,symbol]=artwork(f);row.dataset.tone=tone;
   const open=button('',()=>f.kind==='folder'?navigate(f.path):navigate(folder,f));open.className='entry-open';open.title=f.name;
   const icon=document.createElement('span');icon.className='entry-icon';icon.setAttribute('aria-hidden','true');
-  const charm=document.createElement('span');charm.className='charm';if(symbol==='PDF')charm.classList.add('pdf-mark');text(charm,symbol);icon.append(charm);
+  const charm=document.createElement('span');charm.className='charm';if(symbol==='PDF'||symbol==='RAW')charm.classList.add('pdf-mark');text(charm,symbol);icon.append(charm);
   const info=document.createElement('span');info.className='entry-copy';
   const title=document.createElement('strong');text(title,f.name);
   const meta=document.createElement('small');text(meta,f.kind==='folder'?'Cartella':human(f.size));
@@ -65,7 +65,51 @@ function verror(s){const p=document.createElement('p');p.className='viewer-error
 async function ticket(f,download){const t=await get('/ticket',{path:f.path,download:download?'1':'0'});return base+'/content?'+query({ticket:t.ticket})}
 async function download(f){try{const url=await ticket(f,true);const a=document.createElement('a');a.href=url;a.rel='noreferrer';a.download=f.name;a.click()}catch(e){alert(e.message)}}
 async function page(n){const id=++viewGen;pdfPage=n;const f=viewItem;try{const b=await (await request('/pdf',{path:f.path,page:n})).blob();if(id!==viewGen)return;if(blobUrl)URL.revokeObjectURL(blobUrl);blobUrl=URL.createObjectURL(b);const im=new Image();im.src=blobUrl;im.alt='Pagina '+n;im.className='pdf-page';$('view-body').replaceChildren(im);text($('page-label'),n+' / '+pdfPages);$('page-prev').disabled=n===1;$('page-next').disabled=n===pdfPages;$('page-controls').hidden=false}catch(e){if(id===viewGen)verror(e.message)}}
-async function preview(f){resetPreview();viewItem=f;$('viewer').hidden=false;text($('view-name'),f.name);verror('Caricamento…');const id=++viewGen;try{if(f.kind==='pdf'){const result=await get('/pdf',{path:f.path});if(id!==viewGen)return;pdfPages=result.pages;await page(1);return}if(['image','audio','video'].includes(f.kind)){const url=await ticket(f,false);if(id!==viewGen)return;const el=document.createElement(f.kind==='image'?'img':f.kind);el.src=url;el.referrerPolicy='no-referrer';if(f.kind!=='image'){el.controls=true;el.preload='metadata';el.playsInline=true}else el.alt=f.name;el.onerror=()=>{if(id===viewGen)verror('Formato non riproducibile su questo dispositivo. Puoi scaricarlo.')};$('view-body').replaceChildren(el);return}if(f.kind==='text'){const result=await get('/text',{path:f.path});if(id!==viewGen)return;const area=document.createElement('textarea');area.value=result.text;const save=button('Salva modifiche',async()=>{if(!confirm('Salvare le modifiche al file?'))return;try{await mutate({op:'text',path:f.path,text:area.value,revision:result.revision});await preview(f)}catch(e){alert(e.message)}});$('view-body').replaceChildren(area,save);return}verror('Anteprima non disponibile per questo formato. Puoi scaricare il file.')}catch(e){if(id===viewGen)verror(e.message)}}
+function zoomPhoto(url,label,id){
+  const stage=document.createElement('div');stage.className='photo-stage';stage.setAttribute('aria-label','Foto: pizzica con due dita o tocca due volte per ingrandire');
+  const img=new Image();img.src=url;img.alt=label;img.draggable=false;stage.append(img);
+  const badge=button('1×',()=>{scale=1;x=y=0;update()});badge.className='zoom-reset';badge.setAttribute('aria-label','Ripristina zoom');stage.append(badge);
+  const points=new Map();let scale=1,x=0,y=0,gesture=null,lastTap=null,down=null;
+  const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+  const xy=e=>({x:e.clientX,y:e.clientY});
+  const mid=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
+  const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+  function center(){const r=stage.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}}
+  function update(){const r=stage.getBoundingClientRect(),bx=Math.max(0,(img.clientWidth*scale-r.width)/2),by=Math.max(0,(img.clientHeight*scale-r.height)/2);x=clamp(x,-bx,bx);y=clamp(y,-by,by);img.style.transform='translate(-50%, -50%) translate('+x+'px,'+y+'px) scale('+scale+')';text(badge,scale.toFixed(1).replace('.0','')+'×')}
+  function capture(){const a=[...points.values()];if(a.length>=2){const m=mid(a[0],a[1]);gesture={distance:Math.max(1,dist(a[0],a[1])),mid:m,scale,x,y};lastTap=null;down=null}else if(a.length===1){gesture={one:a[0],x,y}}else gesture=null}
+  stage.addEventListener('pointerdown',e=>{if(e.target===badge||e.pointerType==='mouse'&&e.button!==0)return;e.preventDefault();stage.setPointerCapture(e.pointerId);points.set(e.pointerId,xy(e));if(points.size===1)down={...xy(e),time:Date.now()};capture()});
+  stage.addEventListener('pointermove',e=>{if(!points.has(e.pointerId))return;points.set(e.pointerId,xy(e));const a=[...points.values()];if(a.length>=2&&gesture?.distance){const m=mid(a[0],a[1]),c=center();scale=clamp(gesture.scale*dist(a[0],a[1])/gesture.distance,1,6);const ratio=scale/gesture.scale;x=m.x-c.x-(gesture.mid.x-c.x-gesture.x)*ratio;y=m.y-c.y-(gesture.mid.y-c.y-gesture.y)*ratio;update()}else if(a.length===1&&gesture?.one){x=gesture.x+a[0].x-gesture.one.x;y=gesture.y+a[0].y-gesture.one.y;update()}});
+  function end(e,cancel=false){if(!points.has(e.pointerId))return;const was=points.size;points.delete(e.pointerId);if(!cancel&&was===1&&down&&dist(down,xy(e))<13&&Date.now()-down.time<260){const p={...xy(e),time:Date.now()};if(lastTap&&p.time-lastTap.time<330&&dist(lastTap,p)<34){const c=center(),next=scale>1?1:2.5,ratio=next/scale;x=p.x-c.x-(p.x-c.x-x)*ratio;y=p.y-c.y-(p.y-c.y-y)*ratio;scale=next;lastTap=null;update()}else lastTap=p}else if(was===1)lastTap=null;down=null;capture()}
+  stage.addEventListener('pointerup',e=>end(e));stage.addEventListener('pointercancel',e=>end(e,true));
+  stage.addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();scale=clamp(scale*(e.deltaY<0?1.18:.85),1,6);update()},{passive:false});
+  img.onerror=()=>{if(id===viewGen)verror('Impossibile visualizzare questa foto. Puoi scaricare l’originale.')};img.onload=update;
+  $('view-body').replaceChildren(stage);
+}
+function nativeVideo(f,url,id){
+  const el=document.createElement('video');el.controls=true;el.playsInline=true;el.preload='metadata';el.src=url;el.referrerPolicy='no-referrer';
+  let fallbackStarted=false;const fallback=()=>{if(fallbackStarted||id!==viewGen)return;fallbackStarted=true;el.pause();el.removeAttribute('src');el.load();compatibleVideo(f,id)};
+  el.onerror=fallback;const opt=button('Anteprima compatibile',fallback);opt.className='compat-button';$('view-body').replaceChildren(el,opt);
+}
+async function compatibleVideo(f,id){
+  verror('Preparazione anteprima compatibile (fino a 60 secondi)…');
+  try{const b=await (await request('/video-preview',{path:f.path})).blob();if(id!==viewGen)return;if(blobUrl)URL.revokeObjectURL(blobUrl);blobUrl=URL.createObjectURL(b);
+    const el=document.createElement('video');el.controls=true;el.playsInline=true;el.preload='metadata';el.src=blobUrl;
+    el.onerror=()=>{if(id===viewGen)verror('Questo video non è riproducibile. Puoi scaricare l’originale.')};
+    const note=document.createElement('small');text(note,'Anteprima compatibile · primi 60 secondi al massimo');$('view-body').replaceChildren(el,note);
+  }catch(e){if(id===viewGen)verror(e.message+' — puoi scaricare l’originale.')}
+}
+async function preview(f){
+  resetPreview();viewItem=f;$('viewer').hidden=false;text($('view-name'),f.name);verror('Caricamento…');const id=++viewGen;
+  try{
+    if(f.kind==='pdf'){const result=await get('/pdf',{path:f.path});if(id!==viewGen)return;pdfPages=result.pages;await page(1);return}
+    if(f.kind==='raw'){const b=await (await request('/raw-preview',{path:f.path})).blob();if(id!==viewGen)return;blobUrl=URL.createObjectURL(b);zoomPhoto(blobUrl,f.name,id);return}
+    if(f.kind==='image'){const url=await ticket(f,false);if(id!==viewGen)return;zoomPhoto(url,f.name,id);return}
+    if(f.kind==='video'){if(!/\.(mp4|m4v|mov|webm|ogv|3gp)$/i.test(f.name)){await compatibleVideo(f,id);return}const url=await ticket(f,false);if(id!==viewGen)return;nativeVideo(f,url,id);return}
+    if(f.kind==='audio'){const url=await ticket(f,false);if(id!==viewGen)return;const el=document.createElement('audio');el.src=url;el.referrerPolicy='no-referrer';el.controls=true;el.preload='metadata';el.onerror=()=>{if(id===viewGen)verror('Formato non riproducibile su questo dispositivo. Puoi scaricarlo.')};$('view-body').replaceChildren(el);return}
+    if(f.kind==='text'){const result=await get('/text',{path:f.path});if(id!==viewGen)return;const area=document.createElement('textarea');area.value=result.text;const save=button('Salva modifiche',async()=>{if(!confirm('Salvare le modifiche al file?'))return;try{await mutate({op:'text',path:f.path,text:area.value,revision:result.revision});await preview(f)}catch(e){alert(e.message)}});$('view-body').replaceChildren(area,save);return}
+    verror('Anteprima non disponibile per questo formato. Puoi scaricare il file.')
+  }catch(e){if(id===viewGen)verror(e.message)}
+}
 function renderRoute(){const s=state();if(!$('browser').hidden&&folder!==s.folder)loadFolder(s.folder);if(s.preview){if(viewItem?.path!==s.preview.path)preview(s.preview)}else{resetPreview();$('viewer').hidden=true}}
 async function perform(x){if(busy)return;busy=true;try{await mutate(x);await loadFolder(folder)}catch(e){alert(e.message)}finally{busy=false}}
 async function destList(p){dest=p;crumbs($('dest-crumbs'),p,destList);$('dest-items').replaceChildren();try{const d=await get('/list',{path:p});if(dest!==p)return;for(const f of d.items.filter(x=>x.kind==='folder'&&x.path!==selected.path&&!x.path.startsWith(selected.path+'/')))$('dest-items').append(button('📁 '+f.name,()=>destList(f.path)))}catch(e){alert(e.message)}}

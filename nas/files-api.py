@@ -10,8 +10,11 @@ ORIGIN = "https://nenes92.github.io"
 LOCK = threading.RLock()
 TICKETS = {}
 TRASH = "Cestino"
+MEDIA_JOB = threading.BoundedSemaphore(1)
+RAW = {".raw",".dng",".cr2",".cr3",".crw",".nef",".nrw",".arw",".srf",".sr2",".raf",".rw2",".orf",".pef",".rwl",".3fr",".erf",".kdc",".dcr",".mrw",".mos",".iiq",".x3f"}
 MAX_TEXT = 2 * 1024 * 1024
 MEDIA = {".jpg":"image/jpeg",".jpeg":"image/jpeg",".png":"image/png",".gif":"image/gif",".webp":"image/webp",".avif":"image/avif",".mp3":"audio/mpeg",".m4a":"audio/mp4",".aac":"audio/aac",".wav":"audio/wav",".ogg":"audio/ogg",".flac":"audio/flac",".mp4":"video/mp4",".webm":"video/webm",".mov":"video/quicktime"}
+MEDIA.update({".m4v":"video/mp4",".mkv":"video/x-matroska",".avi":"video/x-msvideo",".mpeg":"video/mpeg",".mpg":"video/mpeg",".mpe":"video/mpeg",".3gp":"video/3gpp",".mts":"video/mp2t",".m2ts":"video/mp2t",".ts":"video/mp2t",".wmv":"video/x-ms-wmv",".ogv":"video/ogg",".asf":"video/x-ms-asf",".flv":"video/x-flv"})
 TEXT = {".txt",".md",".csv",".json",".log",".xml",".yaml",".yml",".ini",".srt"}
 class Error(Exception):
     def __init__(self, msg, code=400): self.msg,self.code=msg,code
@@ -39,7 +42,7 @@ def newdest(parent,n):
     return p
 def kind(p):
     e=p.suffix.lower()
-    return "folder" if p.is_dir() else "pdf" if e==".pdf" else MEDIA[e].split("/")[0] if e in MEDIA else "text" if e in TEXT else "file"
+    return "folder" if p.is_dir() else "pdf" if e==".pdf" else "raw" if e in RAW else MEDIA[e].split("/")[0] if e in MEDIA else "text" if e in TEXT else "file"
 def listdir(s):
     p=directory(s); out=[]
     for f in p.iterdir():
@@ -84,6 +87,36 @@ def copy_new(src,dst):
         os.chmod(tmp,0o644); os.link(tmp,dst)
     finally:
         if os.path.exists(tmp): os.unlink(tmp)
+def raw_preview(p):
+    if p.suffix.lower() not in RAW: raise Error("Non è una foto RAW")
+    if not MEDIA_JOB.acquire(blocking=False): raise Error("Anteprima in elaborazione: riprova tra poco",429)
+    try:
+        with openfile(p) as f:
+            if os.fstat(f.fileno()).st_size>512*1024**2: raise Error("RAW troppo grande per l’anteprima")
+            fd=f.fileno();target=f"/proc/self/fd/{fd}"
+            for tag in ("JpgFromRaw","PreviewImage","OtherImage"):
+                out=subprocess.run(["exiftool","-b","-"+tag,target],pass_fds=(fd,),capture_output=True,timeout=15)
+                if out.stdout.startswith(b"\xff\xd8") and len(out.stdout)<40*1024**2: return out.stdout
+            # Decode half-size using LibRaw only when no embedded JPEG is available.
+            out=subprocess.run(["dcraw_emu","-h","-w","-Z","-",target],pass_fds=(fd,),capture_output=True,timeout=40,env={**os.environ,"OMP_NUM_THREADS":"2"})
+            if out.returncode or not out.stdout.startswith(b"P6"): raise Error("Anteprima RAW non disponibile per questo modello")
+            jpg=subprocess.run(["ffmpeg","-v","error","-threads","2","-f","image2pipe","-i","pipe:0","-frames:v","1","-vf","scale=2048:2048:force_original_aspect_ratio=decrease","-c:v","mjpeg","-q:v","3","-f","image2pipe","pipe:1"],input=out.stdout,capture_output=True,timeout=30)
+            if jpg.returncode or not jpg.stdout.startswith(b"\xff\xd8"): raise Error("Anteprima RAW non disponibile")
+            return jpg.stdout
+    finally: MEDIA_JOB.release()
+def video_preview(p):
+    if kind(p)!="video": raise Error("Non è un video")
+    if not MEDIA_JOB.acquire(blocking=False): raise Error("Anteprima in elaborazione: riprova tra poco",429)
+    try:
+        with openfile(p) as f, tempfile.TemporaryDirectory() as tmp:
+            fd=f.fileno(); output=Path(tmp)/"preview.mp4"
+            cmd=["ffmpeg","-nostdin","-v","error","-protocol_whitelist","file,pipe","-threads","2","-i",f"/proc/self/fd/{fd}","-map","0:v:0","-map","0:a:0?","-sn","-dn","-t","60","-vf","scale=w='min(1280,iw)':h='min(720,ih)':force_original_aspect_ratio=decrease:force_divisible_by=2","-filter_threads","1","-c:v","libx264","-preset","veryfast","-crf","25","-maxrate","2000k","-bufsize","4000k","-threads","2","-pix_fmt","yuv420p","-c:a","aac","-b:a","128k","-movflags","+faststart","-fs","28M",str(output)]
+            result=subprocess.run(cmd,pass_fds=(fd,),stdout=subprocess.DEVNULL,stderr=subprocess.PIPE,timeout=100)
+            if result.returncode or not output.is_file(): raise Error("Anteprima video non disponibile")
+            data=output.read_bytes()
+            if len(data)<12 or data[4:8]!=b"ftyp": raise Error("Anteprima video non disponibile")
+            return data
+    finally: MEDIA_JOB.release()
 def action(x):
     op=x.get("op")
     if op=="mkdir": newdest(x.get("parent",""),x.get("name")).mkdir(); return
@@ -171,6 +204,8 @@ class Handler(BaseHTTPRequestHandler):
             with LOCK: items=listdir(q.get("path",""))
             return self.reply(200,{"items":items})
         with LOCK: p=file(q.get("path"))
+        if route=="/raw-preview": return self.reply(200,raw_preview(p),"image/jpeg")
+        if route=="/video-preview": return self.reply(200,video_preview(p),"video/mp4")
         if route=="/pdf":
             page=q.get("page")
             if page is None: return self.reply(200,{"pages":pdf(p)})
@@ -250,3 +285,4 @@ class Handler(BaseHTTPRequestHandler):
 if __name__=="__main__":
     if len(TOKEN)<32 or not TOKEN.isascii(): raise SystemExit("Set MY_FILES_TOKEN")
     ThreadingHTTPServer(("0.0.0.0",18766),Handler).serve_forever()
+

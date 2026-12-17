@@ -1,4 +1,5 @@
-import os,tempfile,importlib.util,unittest,threading,urllib.request,json
+import os,tempfile,importlib.util,unittest,threading,urllib.request,json,subprocess,shutil
+from unittest.mock import patch
 from pathlib import Path
 with tempfile.TemporaryDirectory() as tmp:
     os.environ["MY_FILES_ROOT"]=tmp
@@ -22,6 +23,17 @@ with tempfile.TemporaryDirectory() as tmp:
             (m.ROOT/"link").symlink_to("/etc")
             with self.assertRaises(m.Error):m.path("link/passwd")
             self.assertNotIn("link",[x["name"] for x in m.listdir("")])
+        def test_media(self):
+            p=m.ROOT/"camera.CR3";p.write_bytes(b"dummy raw")
+            self.assertEqual(m.kind(p),"raw")
+            with patch.object(m.subprocess,"run",return_value=subprocess.CompletedProcess([],0,b"\xff\xd8mock-preview",b"")):
+                self.assertEqual(m.raw_preview(p),b"\xff\xd8mock-preview")
+            self.assertEqual(p.read_bytes(),b"dummy raw")
+            if shutil.which("ffmpeg"):
+                v=m.ROOT/"clip.avi"
+                subprocess.run(["ffmpeg","-v","error","-f","lavfi","-i","color=c=red:s=320x240:r=10","-t","1","-c:v","mpeg4",str(v)],check=True)
+                self.assertEqual(m.kind(v),"video")
+                before=v.read_bytes();self.assertEqual(m.video_preview(v)[4:8],b"ftyp");self.assertEqual(v.read_bytes(),before)
         def test_http(self):
             h=m.ThreadingHTTPServer(("127.0.0.1",0),m.Handler);threading.Thread(target=h.serve_forever,daemon=True).start()
             base="http://127.0.0.1:"+str(h.server_port)+"/myhome-api"

@@ -1,5 +1,5 @@
 FROM python:3.12-slim
-RUN apt-get update && apt-get install -y --no-install-recommends poppler-utils && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends poppler-utils ffmpeg libimage-exiftool-perl libraw-bin && rm -rf /var/lib/apt/lists/*
 COPY files-api.py /app/files-api.py
 ENV PYTHONDONTWRITEBYTECODE=1
 CMD ["python", "/app/files-api.py"]
