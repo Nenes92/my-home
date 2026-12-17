@@ -1,5 +1,5 @@
 """Private NAS file API. Run only inside the dedicated disk-mounted container."""
-import os, re, json, hmac, ctypes, errno, secrets, time, threading, shutil, stat, mimetypes, subprocess, tempfile
+import itertools, os, re, json, hmac, ctypes, errno, secrets, time, threading, shutil, stat, mimetypes, subprocess, tempfile
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit, parse_qs, quote
@@ -43,11 +43,12 @@ def newdest(parent,n):
 def kind(p):
     e=p.suffix.lower()
     return "folder" if p.is_dir() else "pdf" if e==".pdf" else "raw" if e in RAW else MEDIA[e].split("/")[0] if e in MEDIA else "text" if e in TEXT else "file"
+def technical(p): return p.name.startswith((".myhome-", "._")) or p.name == ".DS_Store"
 def listdir(s):
     p=directory(s); out=[]
     for f in p.iterdir():
         try:
-            if f.is_symlink() or f.name.startswith(".myhome-"): continue
+            if f.is_symlink() or technical(f): continue
             st=f.stat()
             if not (stat.S_ISDIR(st.st_mode) or stat.S_ISREG(st.st_mode)): continue
             out.append(dict(name=f.name,path=rel(f),kind=kind(f),size=st.st_size,modified=int(st.st_mtime)))
@@ -104,13 +105,65 @@ def raw_preview(p):
             if jpg.returncode or not jpg.stdout.startswith(b"\xff\xd8"): raise Error("Anteprima RAW non disponibile")
             return jpg.stdout
     finally: MEDIA_JOB.release()
+COVER_JOB = threading.BoundedSemaphore(1)
+def cover_candidates(root):
+    queue=[(root,0)]; budget=240
+    while queue and budget>0:
+        parent, depth=queue.pop(0)
+        try:
+            with os.scandir(parent) as entries:
+                children=list(itertools.islice(entries,min(budget,120)))
+            budget-=len(children)
+            for e in sorted(children,key=lambda e:e.name.casefold()):
+                if technical(Path(e.name)) or e.is_symlink(): continue
+                p=Path(e.path)
+                if e.is_file(follow_symlinks=False) and p.suffix.lower() in {".jpg",".jpeg",".png",".webp",".gif",".avif"}: yield p
+                elif depth<2 and e.is_dir(follow_symlinks=False) and p.name!=TRASH: queue.append((p,depth+1))
+        except OSError: continue
+def folder_cover(s, preferred=None):
+    root=directory(s)
+    candidates=[]
+    if preferred:
+        try:
+            p=file(preferred)
+            if root in p.parents and not technical(p) and kind(p) in ("image","raw"): candidates.append(p)
+        except Error: pass
+    if not COVER_JOB.acquire(timeout=3): raise Error("Copertina in elaborazione",429)
+    try:
+        for p in itertools.islice(itertools.chain(candidates,cover_candidates(root)),5):
+            try:
+                p=file(rel(p))
+                with openfile(p) as f:
+                    if os.fstat(f.fileno()).st_size>100*1024**2: continue
+                    fd=f.fileno()
+                    args=["ffmpeg","-nostdin","-v","error","-protocol_whitelist","file,pipe","-threads","1"]
+                    if kind(p)=="raw":
+                        raw=raw_preview(p)
+                        out=subprocess.run(args+["-i","pipe:0","-frames:v","1","-vf","scale=320:320:force_original_aspect_ratio=decrease","-filter_threads","1","-c:v","mjpeg","-threads","1","-f","image2pipe","pipe:1"],input=raw,capture_output=True,timeout=10)
+                    else:
+                        out=subprocess.run(args+["-i",f"/proc/self/fd/{fd}","-frames:v","1","-vf","scale=320:320:force_original_aspect_ratio=decrease","-filter_threads","1","-c:v","mjpeg","-threads","1","-f","image2pipe","pipe:1"],pass_fds=(fd,),capture_output=True,timeout=10)
+                    if out.returncode==0 and out.stdout.startswith(b"\xff\xd8"): return out.stdout
+            except (Error,OSError,subprocess.SubprocessError): continue
+        raise Error("Nessuna copertina disponibile",404)
+    finally: COVER_JOB.release()
+def file_info(s):
+    p=path(s); st=p.stat(); k=kind(p)
+    result={"name":p.name,"path":rel(p),"kind":k,"size":st.st_size,"modified":int(st.st_mtime),"extension":p.suffix.lower()}
+    if k in ("video","audio","image"):
+        try:
+            with openfile(p) as f:
+                fd=f.fileno()
+                out=subprocess.run(["ffprobe","-v","error","-protocol_whitelist","file,pipe","-show_entries","format=duration:stream=codec_type,codec_name,width,height","-of","json",f"/proc/self/fd/{fd}"],pass_fds=(fd,),capture_output=True,timeout=8,check=True)
+            data=json.loads(out.stdout); result["duration"]=data.get("format",{}).get("duration");result["streams"]=data.get("streams",[])[:5]
+        except (OSError,ValueError,subprocess.SubprocessError): pass
+    return result
 def video_preview(p):
     if kind(p)!="video": raise Error("Non è un video")
     if not MEDIA_JOB.acquire(blocking=False): raise Error("Anteprima in elaborazione: riprova tra poco",429)
     try:
         with openfile(p) as f, tempfile.TemporaryDirectory() as tmp:
             fd=f.fileno(); output=Path(tmp)/"preview.mp4"
-            cmd=["ffmpeg","-nostdin","-v","error","-protocol_whitelist","file,pipe","-threads","2","-i",f"/proc/self/fd/{fd}","-map","0:v:0","-map","0:a:0?","-sn","-dn","-t","60","-vf","scale=w='min(1280,iw)':h='min(720,ih)':force_original_aspect_ratio=decrease:force_divisible_by=2","-filter_threads","1","-c:v","libx264","-preset","veryfast","-crf","25","-maxrate","2000k","-bufsize","4000k","-threads","2","-pix_fmt","yuv420p","-c:a","aac","-b:a","128k","-movflags","+faststart","-fs","28M",str(output)]
+            cmd=["ffmpeg","-nostdin","-v","error","-protocol_whitelist","file,pipe","-threads","2","-fflags","+genpts","-i",f"/proc/self/fd/{fd}","-map","0:V:0","-map","0:a:0?","-sn","-dn","-t","60","-vf","scale=w='min(1280,iw)':h='min(720,ih)':force_original_aspect_ratio=decrease:force_divisible_by=2","-filter_threads","1","-c:v","libx264","-preset","veryfast","-crf","25","-maxrate","2000k","-bufsize","4000k","-threads","2","-pix_fmt","yuv420p","-c:a","aac","-ac","2","-ar","48000","-b:a","128k","-movflags","+faststart","-fs","28M",str(output)]
             result=subprocess.run(cmd,pass_fds=(fd,),stdout=subprocess.DEVNULL,stderr=subprocess.PIPE,timeout=100)
             if result.returncode or not output.is_file(): raise Error("Anteprima video non disponibile")
             data=output.read_bytes()
@@ -203,6 +256,8 @@ class Handler(BaseHTTPRequestHandler):
         if route=="/list":
             with LOCK: items=listdir(q.get("path",""))
             return self.reply(200,{"items":items})
+        if route=="/info": return self.reply(200,file_info(q.get("path","")))
+        if route=="/folder-cover": return self.reply(200,folder_cover(q.get("path",""),q.get("preferred")),"image/jpeg")
         with LOCK: p=file(q.get("path"))
         if route=="/raw-preview": return self.reply(200,raw_preview(p),"image/jpeg")
         if route=="/video-preview": return self.reply(200,video_preview(p),"video/mp4")
@@ -285,4 +340,5 @@ class Handler(BaseHTTPRequestHandler):
 if __name__=="__main__":
     if len(TOKEN)<32 or not TOKEN.isascii(): raise SystemExit("Set MY_FILES_TOKEN")
     ThreadingHTTPServer(("0.0.0.0",18766),Handler).serve_forever()
+
 

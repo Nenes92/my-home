@@ -34,6 +34,23 @@ with tempfile.TemporaryDirectory() as tmp:
                 subprocess.run(["ffmpeg","-v","error","-f","lavfi","-i","color=c=red:s=320x240:r=10","-t","1","-c:v","mpeg4",str(v)],check=True)
                 self.assertEqual(m.kind(v),"video")
                 before=v.read_bytes();self.assertEqual(m.video_preview(v)[4:8],b"ftyp");self.assertEqual(v.read_bytes(),before)
+        def test_covers_and_info(self):
+            album=m.ROOT/"Album";album.mkdir()
+            sidecar=album/"._clip.mpg";sidecar.write_bytes(b"metadata")
+            (album/".DS_Store").write_bytes(b"metadata")
+            self.assertEqual(m.listdir("Album"),[])
+            self.assertTrue(sidecar.exists())
+            if shutil.which("ffmpeg"):
+                photo=album/"photo.png"
+                # A tiny valid image generated locally.
+                subprocess.run(["ffmpeg","-v","error","-f","lavfi","-i","color=c=red:s=64x64","-frames:v","1","-threads","1",str(photo)],check=True)
+                before=photo.read_bytes()
+                self.assertEqual(m.folder_cover("Album")[:2],b"\xff\xd8")
+                self.assertEqual(m.folder_cover("Album","Album/photo.png")[:2],b"\xff\xd8")
+                self.assertEqual(m.file_info("Album/photo.png")["streams"][0]["width"],64)
+                self.assertEqual(photo.read_bytes(),before)
+                empty=m.ROOT/"Empty";empty.mkdir()
+                with self.assertRaises(m.Error):m.folder_cover("Empty","Album/photo.png")
         def test_http(self):
             h=m.ThreadingHTTPServer(("127.0.0.1",0),m.Handler);threading.Thread(target=h.serve_forever,daemon=True).start()
             base="http://127.0.0.1:"+str(h.server_port)+"/myhome-api"
@@ -52,3 +69,4 @@ with tempfile.TemporaryDirectory() as tmp:
                 self.assertEqual(e.exception.code,403)
             finally: h.shutdown();h.server_close()
     unittest.main()
+
