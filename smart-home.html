@@ -429,7 +429,7 @@ async function restoreSmartFile(file){
  }finally{cloudBusy=false;queueCloud()}
 }
 if(!summaryOnly){
- MyHomeNasBackup.setup({name:'smart-home',owner:()=>cloudUser?.uid||'',ready:()=>!!cloudBase&&cloudReady&&eq(data,cloudBase)&&!cloudBusy,snapshot:smartNasSnapshot});
+ window.MyHomeNasBackup?.setup({name:'smart-home',owner:()=>cloudUser?.uid||'',ready:()=>!!cloudBase&&cloudReady&&eq(data,cloudBase)&&!cloudBusy,snapshot:smartNasSnapshot});
  $('smart-import').onclick=()=>$('smart-import-file').click();
  $('smart-import-file').onchange=async e=>{try{await restoreSmartFile(e.target.files?.[0])}catch(err){alert(err.message)}finally{e.target.value=''}};
 }
