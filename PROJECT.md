@@ -366,3 +366,8 @@ Dashboard indipendente per Emanuele, progettata come PWA statica senza backend.
 
 ## My Home v163 — Budgeting nella finestra PWA
 - Scope extension per il solo dominio Budgeting, con identità My Home invariata e associazione reciproca lato Sites. Il link e il ritorno esplicito esistenti sono preservati; non si incorporano iframe cross-origin e non si modificano cookie, login, database o dati. L'apertura integrata dipende dal supporto del browser e dall'aggiornamento del manifest installato; prova su Android da confermare. Cache v163.
+
+
+## My Home / Smart Home v164 — plastico adattivo per tablet
+- In verticale, gruppi delle stanze ai bordi e Disimpegno/Bagno affiancati nel centro; sui tablet più ampi ciascuno rimane vicino al rispettivo gruppo. In orizzontale, scorciatoie ai lati del plastico, area 3D ridotta in altezza (52dvh con limiti), margini e zone delle stanze scorribili verticalmente senza intercettare il gesto del plastico. I gesti di manipolazione restano sullo SVG/canvas, editor e controlli fuori dall'area interattiva.
+- Tutte le dieci scorciatoie e i relativi gestori, coordinate, dispositivi, collegamenti e backup invariati. Cache PWA v164. Verifica sintattica script e struttura DOM, confronto dei gestori e dei pulsanti riusciti; resa e gesture sul tablet reale da verificare.
