@@ -7,3 +7,4 @@ Dashboard indipendente per Emanuele, progettata come PWA statica senza backend.
 - Repository previsto: Nenes92/my-home, ramo main. GitHub Pages dalla radice.
 - Chat ChatGPT previste: Generale, Grafica e interfaccia, Integrazioni, Smart Home, Bug e manutenzione.
 - Prima della consegna online verificare entrambi i link e installazione Android. Le app si aprono come URL e non è garantito che Android le apra nella PWA già installata.
+<!-- Aggiornamento pubblicazione v164 -->
