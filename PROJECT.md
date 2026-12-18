@@ -362,3 +362,7 @@ Dashboard indipendente per Emanuele, progettata come PWA statica senza backend.
 - Periodicità giornaliera alla prima apertura utile delle app; non una schedulazione garantita con app e dispositivi chiusi. Tentativi automatici dopo ritorno online. Predisposizione installazione in nas/install-backups.sh; prova reale NAS e dispositivi da fare.
 
 - Backup NAS v2: il servizio conserva due copie condivise per app, con controllo versione e conferma delle omissioni. Migrazione conservativa delle vecchie copie in Archivio iniziale. Il backup riguarda i dati delle app, non l’intera VM HA.
+
+
+## My Home v163 — Budgeting nella finestra PWA
+- Scope extension per il solo dominio Budgeting, con identità My Home invariata e associazione reciproca lato Sites. Il link e il ritorno esplicito esistenti sono preservati; non si incorporano iframe cross-origin e non si modificano cookie, login, database o dati. L'apertura integrata dipende dal supporto del browser e dall'aggiornamento del manifest installato; prova su Android da confermare. Cache v163.

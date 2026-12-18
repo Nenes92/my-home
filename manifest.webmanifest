@@ -1,1 +1,25 @@
-{"name":"My Home","short_name":"My Home","lang":"it","start_url":"./","scope":"./","display":"standalone","background_color":"#25372e","theme_color":"#25372e","icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]}
+{
+  "name": "My Home",
+  "short_name": "My Home",
+  "lang": "it",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#25372e",
+  "theme_color": "#25372e",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "id": "/my-home/",
+  "scope_extensions": [
+    {
+      "type": "origin",
+      "origin": "https://budgeting-mobile-longheu.cheerfulaccordion.chatgpt.site"
+    }
+  ]
+}
