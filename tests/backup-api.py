@@ -10,19 +10,44 @@ class TestBackup(unittest.TestCase):
   self.server=ThreadingHTTPServer(('127.0.0.1',0),api.Handler);self.thread=threading.Thread(target=self.server.serve_forever,daemon=True);self.thread.start()
  def tearDown(self):
   self.server.shutdown();self.server.server_close();self.tmp.cleanup()
- def send(self,app='amara',value=None,origin=api.GITHUB,token=None,source='a'*32):
+ def send(self,app='amara',value=None,origin=api.GITHUB,token=None,source='a'*32,expected=None,confirm=False,policy=api.POLICY):
   if value is None:value={'format':'amara-diary','version':1,'profile':{},'events':[],'plans':[]}
   body=json.dumps(value).encode()
-  req=urllib.request.Request('http://127.0.0.1:'+str(self.server.server_port)+'/myhome-backups/backup',data=body,headers={'Origin':origin,'Authorization':'Bearer '+(token if token is not None else api.TOKEN),'X-Backup-App':app,'X-Backup-Source':source,'Content-Type':'application/json'})
+  if expected is None:
+   folder=api.ROOT/api.APPS.get(app,('invalid',))[0]
+   try:expected=api.version(folder/api.CURRENT)
+   except ValueError:expected='none'
+  req=urllib.request.Request('http://127.0.0.1:'+str(self.server.server_port)+'/myhome-backups/backup',data=body,headers={'Origin':origin,'Authorization':'Bearer '+(token if token is not None else api.TOKEN),'X-Backup-App':app,'X-Backup-Source':source,'Content-Type':'application/json','X-Backup-Policy':policy,'X-Backup-Version':expected,'X-Backup-Confirm':'yes' if confirm else 'no'})
   try:
    with urllib.request.urlopen(req) as r:return r.status,json.load(r)
   except urllib.error.HTTPError as e:return e.code,json.load(e)
- def test_immutable_and_separated(self):
-  a,b=self.send(),self.send()
-  self.assertEqual((a[0],b[0]),(201,201));self.assertNotEqual(a[1]['file'],b[1]['file'])
-  self.assertEqual(len(list(api.ROOT.rglob('*.json'))),2)
-  self.assertEqual(self.send(source='b'*32)[0],201)
-  self.assertEqual(len(list((api.ROOT/'Vita di Amara').iterdir())),2)
+ def test_rotation_shared(self):
+  first={'format':'amara-diary','version':1,'profile':{},'events':[{'id':'one'}],'plans':[]}
+  second={**first,'events':[{'id':'one'},{'id':'two'}]}
+  folder=api.ROOT/'Vita di Amara'
+  self.assertEqual(self.send(value=first)[0],201)
+  v=api.version(folder/api.CURRENT)
+  self.assertEqual(self.send(value=first,source='b'*32)[0],200)
+  self.assertFalse((folder/api.PREVIOUS).exists())
+  self.assertEqual(self.send(value=second,source='b'*32)[0],201)
+  self.assertEqual(json.loads((folder/api.CURRENT).read_text()),second)
+  self.assertEqual(json.loads((folder/api.PREVIOUS).read_text()),first)
+  self.assertEqual(self.send(value=first,expected=v)[0],409)
+  self.assertTrue(self.send(value=first)[1]['confirm'])
+  self.assertEqual(json.loads((folder/api.CURRENT).read_text()),second)
+  self.assertEqual(self.send(value=first,confirm=True)[0],201)
+  self.assertEqual(json.loads((folder/api.PREVIOUS).read_text()),second)
+  self.assertEqual(len(list(folder.glob('*.json'))),2)
+  self.assertEqual(self.send(policy='old')[0],409)
+ def test_migration(self):
+  folder=api.ROOT/'Vita di Amara';old=folder/('c'*32);old.mkdir(parents=True)
+  first={'format':'amara-diary','version':1,'profile':{},'events':[{'id':'one'}],'plans':[]}
+  second={**first,'events':[{'id':'one'},{'id':'two'}]}
+  (old/'first.json').write_text(json.dumps(first));(old/'second.json').write_text(json.dumps(second))
+  api.migrate_legacy();api.migrate_legacy()
+  self.assertEqual(json.loads((folder/api.CURRENT).read_text()),second)
+  self.assertEqual(json.loads((folder/api.PREVIOUS).read_text()),first)
+  self.assertEqual(len(list((api.ROOT/'Archivio iniziale').rglob('*.json'))),2)
  def test_credentials_and_origin(self):
   self.assertEqual(self.send(token='wrong')[0],401)
   self.assertEqual(self.send(origin='https://other.invalid')[0],403)
