@@ -377,3 +377,6 @@ Dashboard indipendente per Emanuele, progettata come PWA statica senza backend.
 
 ## 20/12/2026 — Rilascio comune 210
 Versione globale e build effettive separate: `release.json` è il registro autorevole. My Home, Smart Home, My NAS, My Home NAS, My Photos, Amara, My Plants e Budgeting adottano il client condiviso. Il calendario Google originale e le app esterne non sono modificabili. Solo metadati pubblici di versione, nessun dato/account, nessun cambio di scope. Vedi AGENTS.md.
+
+## My Home v213 — simboli interattivi
+Tocco sul simbolo del periodo: dialogo centrale con animazione locale, titolo, periodo, descrizione; Natale mantiene 1 dicembre–7 gennaio e conto giorni fino al 25 dicembre, Halloween 24–31 ottobre, Pasqua dalla domenica delle Palme a Pasquetta calcolata per anno. Negli altri giorni le quattro stagioni meteorologiche e, dalle 19 alle 6, la notte con richiamo alla stagione attuale. Tocco sulla Luna: illustrazione, fase e illuminazione stimate dal ciclo sinodico medio, descrizione non astronomica di precisione. Dialoghi chiudibili, focus e movimento ridotto rispettati. Nessun dato esterno aggiuntivo, nessuna modifica alle altre app o al meteo. Test desktop Chromium e cinque viewport superati, Android reale da verificare.
