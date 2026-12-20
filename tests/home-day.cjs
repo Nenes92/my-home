@@ -10,3 +10,7 @@ for(const [month,date,expected,symbol] of [
   assert.equal(nodes['home-day-symbol'].textContent,symbol);
 }
 console.log('OK: conto alla rovescia natalizio e altri simboli invariati');
+
+assert.equal(nodes['home-moon-phase'].textContent,day.moon(new Date(2026,9,31,12)).phase);
+assert.equal(day.moon(new Date(Date.UTC(2000,0,6,18,14))).phase,'Luna nuova');
+console.log('OK: nome della fase lunare visibile');
