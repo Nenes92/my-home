@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "version": 210,
+  "builds": {
+    "home": 210,
+    "smart": 210,
+    "nas": 210,
+    "files": 210,
+    "photos": 210,
+    "amara": 210,
+    "plants": 210,
+    "budgeting": 210
+  }
+}

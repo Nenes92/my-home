@@ -1,0 +1,14 @@
+const assert=require('node:assert/strict');
+const {validate,describe}=require('../myhome-release.js');
+const manifest={schema:1,version:213,builds:{home:210,amara:213,budgeting:211}};
+assert.equal(describe(manifest,'home',210,true).text,'versione 213');
+assert.equal(describe(manifest,'budgeting',211,true).state,'current');
+assert.equal(describe(manifest,'amara',210,true).text,'versione 210 · aggiorna alla 213');
+assert.equal(describe(manifest,'home',214,true).state,'ahead');
+assert.equal(describe(manifest,'home',210,false).text,'versione 213 · non verificata');
+assert.equal(describe(null,'home',210,false).text,'versione 210 · non verificata');
+assert.equal(describe(manifest,'unknown',210,true).state,'unknown');
+assert.equal(validate({schema:1,version:213,builds:{home:214}}),null);
+assert.equal(validate({schema:1,version:'213',builds:{home:210}}),null);
+assert.equal(describe(manifest,'toString',210,true).state,'unknown');
+console.log('10 version cases passed');

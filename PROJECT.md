@@ -374,3 +374,6 @@ Dashboard indipendente per Emanuele, progettata come PWA statica senza backend.
 
 ## My Home v165 — anteprime tra dispositivi
 - Vita di Amara e My Plants: sincronizzazione dei record essenziali tramite lo stesso Firebase autenticato, senza attendere foto/video; il primo messaggio locale è provvisorio e non chiude il frame. Chiusura soltanto su conferma esplicita, cambio profilo, nascosta o timeout. Refresh all'apertura, al ritorno in primo piano, alla riconnessione e ogni minuto mentre la dashboard è visibile. Dato locale e dato sincronizzato distinguibili. Nessuna modifica alle app senza anteprima, a NAS, account o credenziali; nessuna modifica al formato degli archivi. Cache v165; test Android reali da effettuare.
+
+## 20/12/2026 — Rilascio comune 210
+Versione globale e build effettive separate: `release.json` è il registro autorevole. My Home, Smart Home, My NAS, My Home NAS, My Photos, Amara, My Plants e Budgeting adottano il client condiviso. Il calendario Google originale e le app esterne non sono modificabili. Solo metadati pubblici di versione, nessun dato/account, nessun cambio di scope. Vedi AGENTS.md.
