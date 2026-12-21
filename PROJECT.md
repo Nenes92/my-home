@@ -386,3 +386,10 @@ Tocco sul simbolo del periodo: dialogo centrale con animazione locale, titolo, p
 My Home offre `setup.html` con pacchetto portabile cifrato AES-GCM/PBKDF2-SHA256 (600000 iterazioni), inventario esplicito, ripristino additivo dei profili cloud e configurazioni consentite; mai esportare sessioni Google, identificativi push, dati cloud o archivi integrali. Configurazioni NAS e, se sbloccato localmente, HA incluse nella cifratura; nessuna chiave pubblicata. Il nuovo dispositivo richiede autenticazione personale, autorizzazioni Android, Tailscale se necessario e installazione manuale APK/widget inclusi facoltativamente. Il pacchetto è uno snapshot: rigenerarlo dopo le modifiche di configurazione. Il backup dati resta separato. Il recupero dei profili esistenti non sovrascrive i dati; attivare le notifiche genera un'iscrizione indipendente. Budgeting conserva il proprio accesso e consenso per origine web; registro comune e controllo degli aggiornamenti PWA.
 
 Il servizio condiviso promemoria accetta anche il calendario Vita di Amara con scadenze opache, separato dal calendario My Plants. Ogni iscrizione segnala la compatibilità del ricevitore aggiornato.
+
+
+
+## My Home v222 — centro dispositivi semplificato
+- Un unico comando per attivare i promemoria My Plants/Vita di Amara e aprire l’attivazione Budgeting. Permessi per origine e dispositivo restano espliciti; stato Budgeting trasmesso solo alla finestra My Home verificata, senza identificativi, cookie o dati finanziari. Iscrizione locale distinta dalla conferma del server.
+- Frase di recupero generata casualmente sul dispositivo, ricordata in locale dopo creazione/ripristino; copia e mostra, nessuna doppia immissione. Cifratura e compatibilità dei pacchetti precedenti invariate; nessuna frase pubblicata. Selezione cumulativa e rimozione APK, limite totale invariato, scelta multipla o sequenziale su Android.
+- Cache PWA v222; verifica fisica Android ancora necessaria.

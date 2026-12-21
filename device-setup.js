@@ -1,7 +1,8 @@
 (function(){
 'use strict';
 const C=window.MyHomeSetupCore,$=id=>document.getElementById(id),BUDGET='https://budgeting-mobile-longheu.cheerfulaccordion.chatgpt.site',PSESSION='myplants-profile-session-v1',ASESSION='amara-local-session-v1';
-let busy=false,firebase=null,expectedEmail='',installedPrompt=null;
+let busy=false,firebase=null,expectedEmail='',installedPrompt=null,widgetFiles=[];
+const recoveryKey='myhome:setup-recovery-v1',budgetStatusKey='myhome:budget-notification-status-v1';
 const status=s=>{$('setup-status').textContent=s};
 const text=v=>typeof v==='string'?v:'';
 function dbOpen(name,stores=null){return new Promise((resolve,reject)=>{
@@ -72,30 +73,37 @@ async function inventory(){
  $('setup-inventory').textContent=labels.map(([label,ok])=>(ok?'✓ ':'○ ')+label).join(' · ');
  if(p&&a&&p.account.email===a.account.email)expectedEmail=p.account.email;else if(p&&!a)expectedEmail=p.account.email;else if(a&&!p)expectedEmail=a.account.email;
 }
+function rememberRecovery(password){try{localStorage.setItem(recoveryKey,password)}catch{}}
+function currentRecovery(){try{const p=localStorage.getItem(recoveryKey);if(p&&p.length>=12&&p.length<=256)return p}catch{}return C.generateRecoveryPhrase()}
+$('recovery-phrase').value=currentRecovery();rememberRecovery($('recovery-phrase').value);
+$('show-recovery').onclick=()=>{const f=$('recovery-phrase'),visible=f.type==='password';f.type=visible?'text':'password';$('show-recovery').textContent=visible?'Nascondi frase':'Mostra frase'};
+$('copy-recovery').onclick=async()=>{try{await navigator.clipboard.writeText($('recovery-phrase').value);$('recovery-hint').textContent='✓ Frase copiata. Conservala separatamente dal pacchetto.'}catch{$('recovery-phrase').type='text';$('recovery-phrase').select();$('show-recovery').textContent='Nascondi frase';$('recovery-hint').textContent='Frase selezionata: copiala manualmente.'}};
+function renderWidgetSelection(){const list=$('widget-selection');$('widget-selection-error').textContent='';list.replaceChildren();if(!widgetFiles.length){list.textContent='Nessun APK aggiunto.';return}for(const [i,f] of widgetFiles.entries()){const row=document.createElement('div'),name=document.createElement('span'),remove=document.createElement('button');row.className='widget-picked';name.textContent=f.name+' · '+(f.size/1048576).toFixed(1)+' MB';remove.type='button';remove.className='secondary';remove.textContent='Rimuovi';remove.onclick=()=>{widgetFiles.splice(i,1);renderWidgetSelection()};row.append(name,remove);list.append(row)}}
+$('create-package').elements.widgets.onchange=e=>{try{widgetFiles=C.mergeWidgetFiles(widgetFiles,Array.from(e.target.files));renderWidgetSelection()}catch(err){$('widget-selection-error').textContent=err.message}finally{e.target.value=''}};
+renderWidgetSelection();
 function block(fn){return async e=>{e.preventDefault();if(busy)return;busy=true;const button=e.submitter;if(button)button.disabled=true;try{await fn(e.currentTarget)}catch(error){status(error?.message||'Operazione non riuscita.')}finally{busy=false;if(button)button.disabled=false}}}
 $('create-package').onsubmit=block(async form=>{
- const data=new FormData(form),password=text(data.get('password'));
- if(password!==text(data.get('confirm')))throw Error('Le due frasi non coincidono.');
+ const password=form.elements.password.value;
  status('Preparazione e cifratura delle configurazioni…');
  const settings=C.collectSettings(localStorage),profiles={},plants=await collectProfile('plants'),amara=await collectProfile('amara');
  if(plants)profiles.plants=plants;if(amara)profiles.amara=amara;
  const ha=await exportHA(),widgets=[];let total=0;
- for(const f of form.elements.widgets.files){if(!f.name.toLowerCase().endsWith('.apk')||!f.size||f.size>16*1024*1024)throw Error('Scegli APK validi fino a 16 MB.');total+=f.size;if(total>16*1024*1024)throw Error('I widget superano il limite totale di 16 MB.');widgets.push({name:f.name,data:C.toBase64(await f.arrayBuffer())})}
+ for(const f of widgetFiles){if(!f.name.toLowerCase().endsWith('.apk')||!f.size||f.size>16*1024*1024)throw Error('Scegli APK validi fino a 16 MB.');total+=f.size;if(total>16*1024*1024)throw Error('I widget superano il limite totale di 16 MB.');widgets.push({name:f.name,data:C.toBase64(await f.arrayBuffer())})}
  const envelope=await C.seal({format:C.FORMAT,version:C.VERSION,created:new Date().toISOString(),settings,profiles,widgets,...(ha?{ha}:{})},password);
- download(new Blob([JSON.stringify(envelope)],{type:'application/json'}),'My-Home-configurazione.json');form.reset();
+ download(new Blob([JSON.stringify(envelope)],{type:'application/json'}),'My-Home-configurazione.json');rememberRecovery(password);widgetFiles=[];form.elements.widgets.value='';renderWidgetSelection();
  status('✓ Pacchetto cifrato preparato. Conservalo insieme alla frase di recupero.'+(ha?' Smart Home incluso.':' Collegamento Smart Home non esportato: se necessario usa la frase del vault Home Assistant.')+((plants&&!plants.cloud)||(amara&&!amara.cloud)?' Un profilo non è collegato al cloud: i suoi dati richiedono il backup NAS.':''));
 });
 $('restore-package').onsubmit=block(async form=>{
  const f=form.elements.package.files[0];if(!f||f.size>C.MAX*2)throw Error('File troppo grande.');
  status('Verifica e ripristino del pacchetto…');
- const p=await C.open(JSON.parse(await f.text()),form.elements.password.value);
+ const password=form.elements.password.value,p=await C.open(JSON.parse(await f.text()),password);
  const configs=C.restoreSettings(localStorage,p.settings),results=[];
  if(p.profiles.plants)results.push(await restorePlants(p.profiles.plants));
  if(p.profiles.amara)results.push(await restoreAmara(p.profiles.amara));
  if(p.ha)results.push(await storeHA(p.ha)?'Smart Home: connessione privata preparata':'Smart Home: configurazione esistente conservata');
  $('widget-buttons').replaceChildren();$('setup-widgets').hidden=!p.widgets.length;
  for(const w of p.widgets){const button=document.createElement('button');button.type='button';button.textContent='Scarica '+w.name;button.onclick=()=>download(new Blob([C.fromBase64(w.data,C.MAX)],{type:'application/vnd.android.package-archive'}),w.name);$('widget-buttons').append(button)}
- form.reset();await inventory();
+ rememberRecovery(password);$('recovery-phrase').value=password;form.reset();await inventory();
  status('✓ Ripristino: '+configs.saved.length+' impostazioni nuove. '+(configs.kept.length?configs.kept.length+' configurazioni differenti già presenti conservate. ':'')+results.join(' · ')+'. Accedi una volta con Google, poi autorizza gli avvisi.');
 });
 $('google-connect').onclick=async()=>{
@@ -105,7 +113,7 @@ $('google-connect').onclick=async()=>{
  }catch(e){$('google-status').textContent=e.message||'Accesso non riuscito.'}finally{b.disabled=false}
 };
 async function reminderCall(connection,data){const res=await fetch(connection.url,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+connection.code},body:JSON.stringify(data),redirect:'error',cache:'no-store',signal:AbortSignal.timeout(15000)});const result=await res.json();if(!res.ok)throw Error(result.error||'Servizio promemoria non disponibile.');return result}
-$('enable-push').onclick=async()=>{
+async function enableSharedPush(){
  const b=$('enable-push');b.disabled=true;
  try{
   const owner=localStorage.getItem(PSESSION),connection=C.privateLink(localStorage.getItem('myplants:push-free:'+owner));
@@ -127,16 +135,24 @@ $('enable-push').onclick=async()=>{
   localStorage.setItem('myplants:push-device',JSON.stringify(p));
   $('push-status').textContent='✓ Dispositivo registrato per My Plants e Vita di Amara. Apri Vita di Amara per il primo allineamento.';
  }catch(e){$('push-status').textContent=e.message||'Attivazione non riuscita.'}finally{b.disabled=false}
-};
-$('budget-connect').onclick=()=>{
+}
+$('enable-push').onclick=()=>void enableSharedPush();
+async function checkSharedPush(){try{const owner=localStorage.getItem(PSESSION),p=JSON.parse(localStorage.getItem('myplants:push-device')||'null');const reg=await navigator.serviceWorker.getRegistration('/my-plants/');const sub=await reg?.pushManager.getSubscription();$('push-status').textContent=Notification.permission==='granted'&&p?.owner===owner&&owner&&sub?'My Plants e Vita di Amara: iscrizione presente su questo dispositivo. Tocca Verifica / attiva per confermarla sul servizio.':'My Plants e Vita di Amara: notifiche da attivare su questo dispositivo.'}catch{$('push-status').textContent='My Plants e Vita di Amara: verifica non disponibile.'}}
+function showBudgetStatus(v){if(!v)return;const d=new Date(v.at).toLocaleString('it-IT',{dateStyle:'short',timeStyle:'short'});$('budget-status').textContent=(v.permission==='granted'&&v.registered?(v.allEnabled?'✓ Tutti gli avvisi Budgeting attivi.':'Budgeting registrato: alcuni avvisi disattivati.'):'Budgeting: notifiche non ancora attive su questo dispositivo.')+' Ultima verifica: '+d;}
+try{showBudgetStatus(JSON.parse(localStorage.getItem(budgetStatusKey)||'null'))}catch{}
+function startBudgetSetup(enableAll=false){
  const nonce=crypto.randomUUID(),child=window.open(BUDGET+'/?myhomeSetup='+encodeURIComponent(nonce),'myhome-budgeting-setup');
  if(!child){$('budget-status').textContent='Il browser ha bloccato l’apertura. Consenti la finestra o apri Budgeting dal menu.';return}
  const receive=e=>{if(e.origin!==BUDGET||e.source!==child||e.data?.nonce!==nonce)return;
-  if(e.data.type==='myhome-budget-ready-v1'){const c=C.parseConnection(localStorage.getItem('my-home:backup-config-v1'),true);child.postMessage({type:'myhome-budget-config-v1',nonce,config:c},BUDGET)}
-  if(e.data.type==='myhome-budget-configured-v1'){$('budget-status').textContent='✓ Budgeting collegato. Attiva gli avvisi nel suo pannello, una sola volta.';window.removeEventListener('message',receive)}
+  if(e.data.type==='myhome-budget-ready-v1'){const c=C.parseConnection(localStorage.getItem('my-home:backup-config-v1'),true);child.postMessage({type:'myhome-budget-config-v1',nonce,config:c,enableAll},BUDGET)}
+  if(e.data.type==='myhome-budget-configured-v1'){$('budget-status').textContent='Budgeting collegato: verifica degli avvisi in corso…';}
+  if(e.data.type==='myhome-budget-notifications-v1'){const v={at:Date.now(),registered:e.data.registered===true,allEnabled:e.data.allEnabled===true,permission:['granted','denied','default','unsupported'].includes(e.data.permission)?e.data.permission:'unsupported'};try{localStorage.setItem(budgetStatusKey,JSON.stringify(v))}catch{}showBudgetStatus(v)}
  };window.addEventListener('message',receive);setTimeout(()=>window.removeEventListener('message',receive),300000);
- $('budget-status').textContent='Budgeting aperto: accedi al tuo account per completare il collegamento.';
-};
+ $('budget-status').textContent='Budgeting aperto: accedi e, se richiesto, conferma le notifiche nel suo pannello.';
+}
+$('budget-connect').onclick=()=>startBudgetSetup(false);
+$('enable-all-push').onclick=()=>{startBudgetSetup(true);void enableSharedPush()};
+void checkSharedPush();
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installedPrompt=e;$('install-home').hidden=false});
 $('install-home').onclick=async()=>{if(installedPrompt){await installedPrompt.prompt();installedPrompt=null;$('install-home').hidden=true}};
 $('check-updates').onclick=async()=>{
@@ -149,3 +165,4 @@ $('check-updates').onclick=async()=>{
 };
 void inventory().catch(()=>{$('setup-inventory').textContent='Verifica configurazioni non disponibile.'});
 })();
+

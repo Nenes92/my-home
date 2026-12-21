@@ -1,4 +1,4 @@
-const CACHE='my-home-v215';
+const CACHE='my-home-v222';
 const ASSETS=['./setup.html','./setup-core.js','./device-setup.js','./myhome-release.js','./','./index.html','./home-tree.js','./home-day.js','./nas-backup.js','./my-photos.js','./manifest.webmanifest','./icon.svg','./budgeting-icon.svg','./smart-home.html','./smart-home.css','./smart-home.js','./vendor/hls.min.js','./calendar.html','./my-photos.html','./my-nas.html','./nas.js','./nas.css','./my-files.html','./files.js','./files.css'];
 const root=new URL('./',self.location.href);
 const assetUrls=new Set(ASSETS.map(a=>new URL(a,root).href));
@@ -29,5 +29,6 @@ self.addEventListener('fetch',e=>{
     }
   })());
 });
+
 
 
