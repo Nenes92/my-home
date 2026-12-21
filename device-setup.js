@@ -116,16 +116,16 @@ $('enable-push').onclick=async()=>{
   if(p&&p.owner!==owner)throw Error('È attivo un altro profilo: non modifico la sua iscrizione.');
   const config=await reminderCall(connection,{op:'config'}),result=await reminderCall(connection,{op:'calendar-state'});
   const reg=await navigator.serviceWorker.register('/my-plants/sw.js',{scope:'/my-plants/',updateViaCache:'none'});let sub=await reg.pushManager.getSubscription();
-  if(p&&!result.calendar&&sub){$('push-status').textContent='✓ Notifiche già attive. Apri My Plants per il primo allineamento del calendario.';return}
+  if(p&&!result.calendar&&sub){$('push-status').textContent='✓ Notifiche già attive. Apri My Plants per allineare il calendario e abilitare Amara.';return}
   if(sub?.expirationTime!=null&&sub.expirationTime<=Date.now()){await sub.unsubscribe();sub=null;}
   const key=Uint8Array.from(atob(config.publicKey.replace(/-/g,'+').replace(/_/g,'/').padEnd(Math.ceil(config.publicKey.length/4)*4,'=')),x=>x.charCodeAt(0));
   if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
   const preferred=Number(localStorage.getItem('myhome:preferred-push-hour')||8),hour=result.calendar?.hour??p?.hour??(preferred>=0&&preferred<=23?preferred:8);
   p={owner,device:p?.device||crypto.randomUUID(),hour};
-  await reminderCall(connection,{op:'save',device:p.device,owner,hour,zone:result.calendar?.zone||'Europe/Rome',tasks:result.calendar?.tasks||[],subscription:sub.toJSON()});
+  await reminderCall(connection,{op:'save',device:p.device,supportsAmara:true,owner,hour,zone:result.calendar?.zone||'Europe/Rome',tasks:result.calendar?.tasks||[],subscription:sub.toJSON()});
   await (await caches.open('plant-notification-actions-v1')).put(new URL('/my-plants/notification-action/owner',location.origin),new Response(owner));
   localStorage.setItem('myplants:push-device',JSON.stringify(p));
-  $('push-status').textContent='✓ Dispositivo registrato per i promemoria di My Plants.';
+  $('push-status').textContent='✓ Dispositivo registrato per My Plants e Vita di Amara. Apri Vita di Amara per il primo allineamento.';
  }catch(e){$('push-status').textContent=e.message||'Attivazione non riuscita.'}finally{b.disabled=false}
 };
 $('budget-connect').onclick=()=>{
