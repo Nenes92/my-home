@@ -1,10 +1,10 @@
-const CACHE='my-home-v213';
-const ASSETS=['./myhome-release.js','./','./index.html','./home-tree.js','./home-day.js','./nas-backup.js','./my-photos.js','./manifest.webmanifest','./icon.svg','./budgeting-icon.svg','./smart-home.html','./smart-home.css','./smart-home.js','./vendor/hls.min.js','./calendar.html','./my-photos.html','./my-nas.html','./nas.js','./nas.css','./my-files.html','./files.js','./files.css'];
+const CACHE='my-home-v215';
+const ASSETS=['./setup.html','./setup-core.js','./device-setup.js','./myhome-release.js','./','./index.html','./home-tree.js','./home-day.js','./nas-backup.js','./my-photos.js','./manifest.webmanifest','./icon.svg','./budgeting-icon.svg','./smart-home.html','./smart-home.css','./smart-home.js','./vendor/hls.min.js','./calendar.html','./my-photos.html','./my-nas.html','./nas.js','./nas.css','./my-files.html','./files.js','./files.css'];
 const root=new URL('./',self.location.href);
 const assetUrls=new Set(ASSETS.map(a=>new URL(a,root).href));
 self.addEventListener('install',e=>e.waitUntil((async()=>{
   const cache=await caches.open(CACHE);
-  await cache.addAll(['./index.html','./smart-home.html','./home-tree.js','./my-nas.html','./nas.js','./nas.css','./my-files.html','./files.js','./files.css'].map(a=>new Request(new URL(a,root),{cache:'reload'})));
+  await cache.addAll(['./setup.html','./setup-core.js','./device-setup.js','./index.html','./smart-home.html','./home-tree.js','./my-nas.html','./nas.js','./nas.css','./my-files.html','./files.js','./files.css'].map(a=>new Request(new URL(a,root),{cache:'reload'})));
   await Promise.allSettled(ASSETS.filter(a=>a!=='./index.html'&&a!=='./smart-home.html'&&a!=='./home-tree.js'&&a!=='./my-nas.html'&&a!=='./nas.js'&&a!=='./nas.css'&&a!=='./my-files.html'&&a!=='./files.js'&&a!=='./files.css').map(a=>cache.add(new Request(new URL(a,root),{cache:'reload'}))));
   await self.skipWaiting();
 })()));
