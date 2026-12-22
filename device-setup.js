@@ -1,7 +1,8 @@
 (function(){
 'use strict';
 const C=window.MyHomeSetupCore,$=id=>document.getElementById(id),BUDGET='https://budgeting-mobile-longheu.cheerfulaccordion.chatgpt.site',PSESSION='myplants-profile-session-v1',ASESSION='amara-local-session-v1';
-let busy=false,firebase=null,expectedEmail='',installedPrompt=null,widgetFiles=[];
+let busy=false,firebase=null,expectedEmail='',installedPrompt=null,widgetFiles=[],assetsReady=false,assetBusy=false;
+const assetsDb='myhome-setup-assets-v1',assetsStore={assets:{}},widgetConfigKey='myhome:amara-widget-config-v1';
 const recoveryKey='myhome:setup-recovery-v1',budgetStatusKey='myhome:budget-notification-status-v1';
 const status=s=>{$('setup-status').textContent=s};
 const text=v=>typeof v==='string'?v:'';
@@ -78,22 +79,33 @@ function currentRecovery(){try{const p=localStorage.getItem(recoveryKey);if(p&&p
 $('recovery-phrase').value=currentRecovery();rememberRecovery($('recovery-phrase').value);
 $('show-recovery').onclick=()=>{const f=$('recovery-phrase'),visible=f.type==='password';f.type=visible?'text':'password';$('show-recovery').textContent=visible?'Nascondi frase':'Mostra frase'};
 $('copy-recovery').onclick=async()=>{try{await navigator.clipboard.writeText($('recovery-phrase').value);$('recovery-hint').textContent='✓ Frase copiata. Conservala separatamente dal pacchetto.'}catch{$('recovery-phrase').type='text';$('recovery-phrase').select();$('show-recovery').textContent='Nascondi frase';$('recovery-hint').textContent='Frase selezionata: copiala manualmente.'}};
-function renderWidgetSelection(){const list=$('widget-selection');$('widget-selection-error').textContent='';list.replaceChildren();if(!widgetFiles.length){list.textContent='Nessun APK aggiunto.';return}for(const [i,f] of widgetFiles.entries()){const row=document.createElement('div'),name=document.createElement('span'),remove=document.createElement('button');row.className='widget-picked';name.textContent=f.name+' · '+(f.size/1048576).toFixed(1)+' MB';remove.type='button';remove.className='secondary';remove.textContent='Rimuovi';remove.onclick=()=>{widgetFiles.splice(i,1);renderWidgetSelection()};row.append(name,remove);list.append(row)}}
-$('create-package').elements.widgets.onchange=e=>{try{widgetFiles=C.mergeWidgetFiles(widgetFiles,Array.from(e.target.files));renderWidgetSelection()}catch(err){$('widget-selection-error').textContent=err.message}finally{e.target.value=''}};
-renderWidgetSelection();
+function readWidgetConfig(){try{return C.widgetConfig(JSON.parse(localStorage.getItem(widgetConfigKey)||'null'))}catch{return null}}
+function saveWidgetConfig(config){const checked=C.widgetConfig(config);localStorage.setItem(widgetConfigKey,JSON.stringify(checked));return checked}
+function renderWidgetConfig(message=''){const config=readWidgetConfig();$('widget-config-status').textContent=message||(config?'✓ Configurazione Amara pronta. Sarà inclusa nei prossimi pacchetti.':'Configurazione del widget non ancora salvata. Scarica il file una volta da Firebase.');$('download-widget-config').hidden=!config}
+function downloadWidgetConfig(config){download(new Blob([JSON.stringify(C.widgetConfig(config),null,2)],{type:'application/json'}),'google-services.json')}
+$('download-widget-config').onclick=()=>{const c=readWidgetConfig();if(c)downloadWidgetConfig(c)};
+$('amara-widget-config').onchange=async e=>{const f=e.target.files[0];try{if(!f)return;if(f.size>65536)throw Error('File di configurazione troppo grande.');const checked=C.widgetConfig(JSON.parse(await f.text())),current=readWidgetConfig();if(current&&JSON.stringify(current)!==JSON.stringify(checked)&&!window.confirm('Sostituire la configurazione locale del widget? I backup già esportati restano invariati.'))return;saveWidgetConfig(checked);renderWidgetConfig()}catch(err){renderWidgetConfig(err.message||'File non valido.')}finally{e.target.value=''}};
+renderWidgetConfig();
+async function saveWidgetFiles(files){await write(assetsDb,assetsStore,tx=>tx.objectStore('assets').put(files.map(f=>({name:f.name,blob:f})), 'widgets'))}
+async function loadWidgetFiles(){let message='';try{const saved=await read(assetsDb,'assets','get','widgets');if(Array.isArray(saved)){const list=saved.map(x=>new File([x.blob],x.name,{type:'application/vnd.android.package-archive'}));widgetFiles=C.mergeWidgetFiles([],list)}}catch(err){message='Gli APK salvati non sono disponibili: '+(err.message||'riprova.')}finally{assetsReady=true;renderWidgetSelection();if(message)$('widget-selection-error').textContent=message}}
+function renderWidgetSelection(){const list=$('widget-selection');$('widget-selection-error').textContent='';list.replaceChildren();if(!widgetFiles.length){list.textContent='Nessun APK aggiunto.';return}for(const [i,f] of widgetFiles.entries()){const row=document.createElement('div'),name=document.createElement('span'),remove=document.createElement('button');row.className='widget-picked';name.textContent=f.name+' · '+(f.size/1048576).toFixed(1)+' MB';remove.type='button';remove.className='secondary';remove.textContent='Rimuovi';remove.onclick=async()=>{if(!assetsReady||busy||assetBusy)return;assetBusy=true;try{const next=widgetFiles.filter((_,idx)=>idx!==i);await saveWidgetFiles(next);widgetFiles=next;renderWidgetSelection()}catch(err){$('widget-selection-error').textContent=err.message||'Rimozione non riuscita.'}finally{assetBusy=false}};row.append(name,remove);list.append(row)}}
+$('create-package').elements.widgets.onchange=async e=>{if(!assetsReady||busy||assetBusy){e.target.value='';return}assetBusy=true;try{const next=C.mergeWidgetFiles(widgetFiles,Array.from(e.target.files));await saveWidgetFiles(next);widgetFiles=next;renderWidgetSelection()}catch(err){$('widget-selection-error').textContent=err.message}finally{assetBusy=false;e.target.value=''}};
+void loadWidgetFiles();
 function block(fn){return async e=>{e.preventDefault();if(busy)return;busy=true;const button=e.submitter;if(button)button.disabled=true;try{await fn(e.currentTarget)}catch(error){status(error?.message||'Operazione non riuscita.')}finally{busy=false;if(button)button.disabled=false}}}
 $('create-package').onsubmit=block(async form=>{
  const password=form.elements.password.value;
+ if(!assetsReady||assetBusy)throw Error('Attendi il caricamento degli APK esistenti.');
  status('Preparazione e cifratura delle configurazioni…');
  const settings=C.collectSettings(localStorage),profiles={},plants=await collectProfile('plants'),amara=await collectProfile('amara');
  if(plants)profiles.plants=plants;if(amara)profiles.amara=amara;
  const ha=await exportHA(),widgets=[];let total=0;
  for(const f of widgetFiles){if(!f.name.toLowerCase().endsWith('.apk')||!f.size||f.size>16*1024*1024)throw Error('Scegli APK validi fino a 16 MB.');total+=f.size;if(total>16*1024*1024)throw Error('I widget superano il limite totale di 16 MB.');widgets.push({name:f.name,data:C.toBase64(await f.arrayBuffer())})}
- const envelope=await C.seal({format:C.FORMAT,version:C.VERSION,created:new Date().toISOString(),settings,profiles,widgets,...(ha?{ha}:{})},password);
- download(new Blob([JSON.stringify(envelope)],{type:'application/json'}),'My-Home-configurazione.json');rememberRecovery(password);widgetFiles=[];form.elements.widgets.value='';renderWidgetSelection();
- status('✓ Pacchetto cifrato preparato. Conservalo insieme alla frase di recupero.'+(ha?' Smart Home incluso.':' Collegamento Smart Home non esportato: se necessario usa la frase del vault Home Assistant.')+((plants&&!plants.cloud)||(amara&&!amara.cloud)?' Un profilo non è collegato al cloud: i suoi dati richiedono il backup NAS.':''));
+ const widgetConfig=readWidgetConfig(),envelope=await C.seal({format:C.FORMAT,version:C.VERSION,created:new Date().toISOString(),settings,profiles,widgets,...(widgetConfig?{widgetConfig}:{}),...(ha?{ha}:{})},password);
+ download(new Blob([JSON.stringify(envelope)],{type:'application/json'}),'My-Home-configurazione.json');rememberRecovery(password);form.elements.widgets.value='';renderWidgetSelection();
+ status('✓ Pacchetto cifrato preparato. Conservalo insieme alla frase di recupero.'+(widgetConfig?' Configurazione widget Amara inclusa.':' Configurazione widget Amara non ancora salvata.')+(ha?' Smart Home incluso.':' Collegamento Smart Home non esportato: se necessario usa la frase del vault Home Assistant.')+((plants&&!plants.cloud)||(amara&&!amara.cloud)?' Un profilo non è collegato al cloud: i suoi dati richiedono il backup NAS.':''));
 });
 $('restore-package').onsubmit=block(async form=>{
+ if(!assetsReady||assetBusy)throw Error('Attendi il caricamento degli APK esistenti.');
  const f=form.elements.package.files[0];if(!f||f.size>C.MAX*2)throw Error('File troppo grande.');
  status('Verifica e ripristino del pacchetto…');
  const password=form.elements.password.value,p=await C.open(JSON.parse(await f.text()),password);
@@ -101,8 +113,12 @@ $('restore-package').onsubmit=block(async form=>{
  if(p.profiles.plants)results.push(await restorePlants(p.profiles.plants));
  if(p.profiles.amara)results.push(await restoreAmara(p.profiles.amara));
  if(p.ha)results.push(await storeHA(p.ha)?'Smart Home: connessione privata preparata':'Smart Home: configurazione esistente conservata');
- $('widget-buttons').replaceChildren();$('setup-widgets').hidden=!p.widgets.length;
+ // Preserve already-present assets. A restored empty package must not erase them.
+ if(p.widgetConfig){const current=readWidgetConfig();if(!current){saveWidgetConfig(p.widgetConfig);results.push('Configurazione widget Amara recuperata')}else if(JSON.stringify(current)!==JSON.stringify(p.widgetConfig)){results.push('Configurazione widget locale conservata')}renderWidgetConfig()}
+ if(p.widgets.length){try{const extra=p.widgets.filter(w=>!widgetFiles.some(f=>f.name===w.name)).map(w=>new File([C.fromBase64(w.data,C.MAX)],w.name,{type:'application/vnd.android.package-archive'}));const next=C.mergeWidgetFiles(widgetFiles,extra);await saveWidgetFiles(next);widgetFiles=next;renderWidgetSelection()}catch{results.push('APK disponibili per il download; copia locale esistente conservata')}}
+ $('widget-buttons').replaceChildren();$('setup-widgets').hidden=!p.widgets.length&&!p.widgetConfig;
  for(const w of p.widgets){const button=document.createElement('button');button.type='button';button.textContent='Scarica '+w.name;button.onclick=()=>download(new Blob([C.fromBase64(w.data,C.MAX)],{type:'application/vnd.android.package-archive'}),w.name);$('widget-buttons').append(button)}
+ if(p.widgetConfig){const button=document.createElement('button');button.type='button';button.textContent='Scarica configurazione Amara';button.onclick=()=>downloadWidgetConfig(p.widgetConfig);$('widget-buttons').append(button)}
  rememberRecovery(password);$('recovery-phrase').value=password;form.reset();await inventory();
  status('✓ Ripristino: '+configs.saved.length+' impostazioni nuove. '+(configs.kept.length?configs.kept.length+' configurazioni differenti già presenti conservate. ':'')+results.join(' · ')+'. Accedi una volta con Google, poi autorizza gli avvisi.');
 });

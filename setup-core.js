@@ -35,6 +35,17 @@ function profileRow(row,app){if(!row||!email(row.email)||typeof row.salt!=='stri
  return {...common,dbName:row.dbName,createdAt:typeof row.createdAt==='string'?row.createdAt.slice(0,40):''};
 }
 function basicDog(p){if(!p||typeof p.name!=='string'||!p.name.trim()||p.name.length>150)return null;const result={id:'profile',name:p.name,photo:null};for(const k of ['birth','adoption','breed','note','greeting','scenery'])if(typeof p[k]==='string'&&p[k].length<=1000)result[k]=p[k];return result}
+// Store only the public identifiers needed by the native Amara widget.
+function widgetConfig(value){
+ if(!value||value.project_info?.project_id!=='my-home-bfc89'||!Array.isArray(value.client))throw Error('Scegli google-services.json del progetto Firebase My Home.');
+ const c=value.client.find(x=>x?.client_info?.android_client_info?.package_name==='it.nenes.amara.widget');
+ if(!c)throw Error('Il file non contiene la configurazione Android del widget di Amara.');
+ const appId=c.client_info.mobilesdk_app_id,key=c.api_key?.[0]?.current_key;
+ const candidates=[...(Array.isArray(c.oauth_client)?c.oauth_client:[]),...(Array.isArray(c.services?.appinvite_service?.other_platform_oauth_client)?c.services.appinvite_service.other_platform_oauth_client:[])];
+ const web=candidates.find(x=>x?.client_type===3&&typeof x.client_id==='string'&&/^[0-9A-Za-z-]{1,180}\.apps\.googleusercontent\.com$/.test(x.client_id));
+ if(typeof appId!=='string'||!/^1:\d+:android:[a-f0-9]{6,128}$/i.test(appId)||typeof key!=='string'||!/^[-_A-Za-z0-9]{20,100}$/.test(key)||!web)throw Error('Configurazione del widget incompleta. Scarica nuovamente google-services.json da Firebase.');
+ return {project_info:{project_id:'my-home-bfc89'},client:[{client_info:{mobilesdk_app_id:appId,android_client_info:{package_name:'it.nenes.amara.widget'}},api_key:[{current_key:key}],oauth_client:[{client_type:3,client_id:web.client_id}]}]};
+}
 function validatePayload(p){
  if(!p||p.format!==FORMAT||p.version!==VERSION||typeof p.created!=='string'||!p.settings||typeof p.settings!=='object'||Array.isArray(p.settings)||Object.keys(p.settings).length>100)throw Error('Pacchetto non valido.');
  for(const [k,v] of Object.entries(p.settings))if(!validSetting(k,v))throw Error('Configurazione non valida.');
@@ -42,6 +53,7 @@ function validatePayload(p){
  if(p.profiles?.plants){const x=p.profiles.plants,a=profileRow(x.account,'plants');if(!a||typeof x.cloud!=='boolean'||x.link&&!privateLink(x.link))throw Error('Profilo My Plants non valido.');result.profiles.plants={account:a,cloud:x.cloud,link:x.link||'',hour:Number.isInteger(x.hour)&&x.hour>=0&&x.hour<=23?x.hour:8}}
  if(p.profiles?.amara){const x=p.profiles.amara,a=profileRow(x.account,'amara'),profile=basicDog(x.profile);if(!a||!profile||typeof x.cloud!=='boolean')throw Error('Profilo Amara non valido.');result.profiles.amara={account:a,profile,cloud:x.cloud}}
  if(p.ha){if(!id(p.ha.uid)||typeof p.ha.base!=='string'||!tailscale(p.ha.base)||typeof p.ha.token!=='string'||p.ha.token.length<32||p.ha.token.length>4096)throw Error('Collegamento Smart Home non valido.');result.ha={uid:p.ha.uid,base:p.ha.base,token:p.ha.token}}
+ if(p.widgetConfig!==undefined&&p.widgetConfig!==null)result.widgetConfig=widgetConfig(p.widgetConfig);
  if(!Array.isArray(p.widgets)||p.widgets.length>3)throw Error('Widget non validi.');
  let size=0;for(const w of p.widgets){if(!safeName(w.name)||!w.name.toLowerCase().endsWith('.apk')||typeof w.data!=='string'||!/^UEsDB[A-Za-z0-9+/=]+$/.test(w.data))throw Error('Widget APK non valido.');size+=w.data.length;if(size>MAX)throw Error('Widget troppo grandi.');result.widgets.push({name:w.name,data:w.data})}
  return result;
@@ -56,6 +68,6 @@ function restoreSettings(storage,settings){const result={saved:[],kept:[]};for(c
 // Unique local recovery phrase, not published or included in the encrypted package.
 function generateRecoveryPhrase(){const bytes=crypto.getRandomValues(new Uint8Array(16));return 'MyHome-'+Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('')}
 function mergeWidgetFiles(previous,incoming){const files=[...previous];for(const f of incoming){if(!safeName(f.name)||!f.name.toLowerCase().endsWith('.apk')||!Number.isFinite(f.size)||f.size<=0||f.size>16*1024*1024)throw Error('Scegli APK validi fino a 16 MB.');const i=files.findIndex(old=>old.name===f.name);if(i>=0)files[i]=f;else files.push(f)}if(files.length>3||files.reduce((sum,f)=>sum+f.size,0)>16*1024*1024)throw Error('Puoi includere fino a 3 APK, per un totale di 16 MB.');return files}
-root.MyHomeSetupCore={generateRecoveryPhrase,mergeWidgetFiles,FORMAT,VERSION,MAX,KEYS,validSetting,parseConnection,privateLink,profileRow,basicDog,validatePayload,toBase64,fromBase64,seal,open,collectSettings,restoreSettings,id,email,tailscale};
+root.MyHomeSetupCore={generateRecoveryPhrase,mergeWidgetFiles,widgetConfig,FORMAT,VERSION,MAX,KEYS,validSetting,parseConnection,privateLink,profileRow,basicDog,validatePayload,toBase64,fromBase64,seal,open,collectSettings,restoreSettings,id,email,tailscale};
 })(typeof window==='undefined'?globalThis:window);
 
