@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": 227,
+  "version": 228,
   "builds": {
     "home": 226,
     "smart": 215,
@@ -9,6 +9,6 @@
     "photos": 210,
     "amara": 215,
     "plants": 215,
-    "budgeting": 227
+    "budgeting": 228
   }
 }
