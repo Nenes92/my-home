@@ -1,13 +1,13 @@
 {
   "schema": 1,
-  "version": 244,
+  "version": 245,
   "builds": {
     "home": 226,
     "smart": 215,
     "nas": 210,
     "files": 210,
     "photos": 210,
-    "amara": 215,
+    "amara": 216,
     "plants": 244,
     "budgeting": 239
   }
